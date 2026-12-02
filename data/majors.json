@@ -1,0 +1,345 @@
+[
+  {
+    "id": "ai",
+    "name": "人工智能",
+    "en": "AI",
+    "color": "#D96A4A",
+    "tagline": "把模型做出来、训得动、落得下",
+    "blurb": "从数据集与训练框架，到评测、推理优化与业务落地。算法岗看论文与工程能力，应用岗看场景与交付。",
+    "skills": [
+      "机器学习",
+      "深度学习",
+      "概率统计",
+      "Python / C++",
+      "分布式训练",
+      "评测与对齐"
+    ],
+    "roles": [
+      "大模型算法",
+      "多模态 / 视觉",
+      "推荐与广告",
+      "具身智能",
+      "推理与部署",
+      "AI 产品"
+    ],
+    "families": [
+      "ai",
+      "data"
+    ],
+    "sectors": [
+      "ai",
+      "internet",
+      "cloud",
+      "fintech",
+      "robot",
+      "auto",
+      "game",
+      "medtech"
+    ],
+    "short": "AI"
+  },
+  {
+    "id": "cs",
+    "name": "计算机",
+    "en": "CS",
+    "color": "#4C7FD9",
+    "tagline": "把系统做出来，还要跑得稳",
+    "blurb": "后端、前端、客户端、基础设施、安全、数据——所有行业都需要软件，CS 的宽度就是选择的宽度。",
+    "skills": [
+      "数据结构与算法",
+      "操作系统 / 网络",
+      "一门主力语言",
+      "数据库",
+      "工程协作",
+      "系统设计"
+    ],
+    "roles": [
+      "后端开发",
+      "前端 / 客户端",
+      "基础架构 / SRE",
+      "数据工程",
+      "安全工程",
+      "测试开发"
+    ],
+    "families": [
+      "eng",
+      "ai",
+      "qa",
+      "sec",
+      "data",
+      "product"
+    ],
+    "sectors": [
+      "internet",
+      "cloud",
+      "infra",
+      "security",
+      "saas",
+      "game",
+      "fintech",
+      "ai",
+      "chip",
+      "hardware",
+      "auto",
+      "robot",
+      "medtech"
+    ],
+    "short": "CS"
+  },
+  {
+    "id": "ee",
+    "name": "电子工程",
+    "en": "EE",
+    "color": "#7C6BD6",
+    "tagline": "从晶体管到板级，再到整机",
+    "blurb": "芯片设计、模拟与射频、嵌入式、信号处理。硬件岗重基础与动手，验证与测试岗重方法与耐心。",
+    "skills": [
+      "电路 / 模电数电",
+      "信号与系统",
+      "Verilog / 嵌入式 C",
+      "PCB 与调试",
+      "射频与电源",
+      "测量与验证"
+    ],
+    "roles": [
+      "数字 IC 设计",
+      "模拟 / 射频",
+      "芯片验证",
+      "嵌入式软件",
+      "硬件工程师",
+      "信号处理"
+    ],
+    "families": [
+      "hw",
+      "chip",
+      "eng"
+    ],
+    "sectors": [
+      "chip",
+      "hardware",
+      "robot",
+      "auto",
+      "medtech"
+    ],
+    "short": "EE"
+  },
+  {
+    "id": "ie",
+    "name": "工业工程",
+    "en": "IE",
+    "color": "#B08A3E",
+    "tagline": "把东西稳定地、便宜地量产出来",
+    "blurb": "产线布局、工艺参数、良率、供应链与质量体系。制造业越往高端走，IE 与自动化的结合越紧。",
+    "skills": [
+      "运筹与统计",
+      "工艺与制程",
+      "精益 / 六西格玛",
+      "产线与治具",
+      "供应链",
+      "数据分析"
+    ],
+    "roles": [
+      "工艺工程师",
+      "制造 / 产线",
+      "质量与可靠性",
+      "供应链计划",
+      "自动化集成",
+      "工业数据"
+    ],
+    "families": [
+      "mfg",
+      "hw",
+      "qa"
+    ],
+    "sectors": [
+      "auto",
+      "hardware",
+      "chip",
+      "robot",
+      "medtech"
+    ],
+    "short": "IE"
+  },
+  {
+    "id": "bme",
+    "name": "生物医学工程",
+    "en": "BME",
+    "color": "#5B8FA8",
+    "tagline": "影像、信号、器械与临床之间",
+    "blurb": "医学影像、生理信号、手术机器人、注册与临床评价。既要懂设备，也要懂医院里真实的使用场景。",
+    "skills": [
+      "生理与解剖基础",
+      "医学影像 / 信号处理",
+      "器械法规",
+      "临床验证",
+      "软硬件结合",
+      "统计分析"
+    ],
+    "roles": [
+      "影像算法",
+      "临床工程",
+      "器械研发",
+      "注册 / 法规",
+      "手术机器人",
+      "医学事务"
+    ],
+    "tracks": [
+      {
+        "id": "imaging",
+        "name": "医学影像与信号",
+        "desc": "CT / MR / 超声重建、分割配准、生理信号",
+        "families": [
+          "ai",
+          "med",
+          "hw"
+        ],
+        "sectors": [
+          "medtech",
+          "ai"
+        ]
+      },
+      {
+        "id": "device",
+        "name": "器械软硬件研发",
+        "desc": "监护、影像、IVD 设备的嵌入式 / 硬件 / 系统",
+        "families": [
+          "hw",
+          "eng",
+          "chip"
+        ],
+        "sectors": [
+          "medtech",
+          "hardware"
+        ]
+      },
+      {
+        "id": "surgical",
+        "name": "手术机器人与康复",
+        "desc": "主从控制、导航定位、康复外骨骼",
+        "families": [
+          "hw",
+          "ai",
+          "eng",
+          "mfg"
+        ],
+        "sectors": [
+          "robot",
+          "medtech"
+        ]
+      },
+      {
+        "id": "clinical",
+        "name": "临床工程与应用",
+        "desc": "医院设备管理、临床培训与应用支持",
+        "families": [
+          "med",
+          "product"
+        ],
+        "sectors": [
+          "medtech"
+        ]
+      },
+      {
+        "id": "quality",
+        "name": "质量与注册",
+        "desc": "注册法规、质量体系、可靠性与临床评价",
+        "families": [
+          "mfg",
+          "qa",
+          "med"
+        ],
+        "sectors": [
+          "medtech",
+          "hardware"
+        ]
+      },
+      {
+        "id": "ml",
+        "name": "算法与机器学习",
+        "desc": "通用机器学习、深度学习、推荐与大模型"
+      },
+      {
+        "id": "vision",
+        "name": "计算机视觉与多模态",
+        "desc": "视觉理解、感知和图像算法"
+      },
+      {
+        "id": "software",
+        "name": "软件开发与测试",
+        "desc": "软件工程、测试开发与算法平台"
+      },
+      {
+        "id": "bioinfo",
+        "name": "生物信息与统计",
+        "desc": "生物信息分析、生物统计和数据分析"
+      }
+    ],
+    "families": [
+      "med",
+      "ai",
+      "hw",
+      "chip"
+    ],
+    "sectors": [
+      "medtech"
+    ],
+    "trackByFamily": {
+      "ai": "imaging",
+      "data": "imaging",
+      "med": "clinical",
+      "product": "clinical",
+      "hw": "device",
+      "eng": "device",
+      "chip": "device",
+      "mfg": "quality",
+      "qa": "quality"
+    },
+    "trackKeywords": [
+      {
+        "track": "surgical",
+        "pattern": "手术|机器人|康复|外骨骼|导航|主从|力反馈"
+      },
+      {
+        "track": "quality",
+        "pattern": "注册|法规|质量|可靠性|临床评价|NMPA|FDA"
+      }
+    ],
+    "short": "生医工"
+  },
+  {
+    "id": "rob",
+    "name": "机器人",
+    "en": "ROB",
+    "color": "#4FA3A6",
+    "tagline": "本体、控制与具身智能的交叉",
+    "blurb": "机械/电子/控制/算法的交叉学科。运动控制、感知、抓取、仿真与真机调试，动手比重很高。",
+    "skills": [
+      "运动学 / 动力学",
+      "控制理论",
+      "ROS / 仿真",
+      "电机与驱动",
+      "视觉与感知",
+      "真机调试"
+    ],
+    "roles": [
+      "运动控制",
+      "SLAM / 感知",
+      "具身智能",
+      "机械 / 结构",
+      "嵌入式",
+      "机器人测试"
+    ],
+    "families": [
+      "hw",
+      "ai",
+      "eng",
+      "mfg"
+    ],
+    "sectors": [
+      "robot",
+      "auto",
+      "medtech"
+    ],
+    "short": "ROB"
+  }
+]

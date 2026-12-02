@@ -1,0 +1,229 @@
+[
+  {
+    "id": "mindray",
+    "company": "mindray",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://mindray.zhiye.com",
+    "portalId": "f4dcbc82-7915-4f41-a201-4b4765559a3e",
+    "portalUrl": "https://mindray.zhiye.com/jobs",
+    "discover": true,
+    "locationText": "深圳市南山区 · 迈瑞大厦（科技南十二路）",
+    "note": "北森招聘门户；详情在门户内展开，无单条可分享 URL，引用职位编号",
+    "jobs": [
+      {
+        "code": "J18901",
+        "family": "ai",
+        "type": "校招"
+      },
+      {
+        "code": "J18975",
+        "family": "ai",
+        "type": "校招"
+      },
+      {
+        "code": "J18391",
+        "family": "ai",
+        "type": "实习"
+      },
+      {
+        "code": "J18922",
+        "family": "med",
+        "type": "校招"
+      }
+    ]
+  },
+  {
+    "id": "szbl",
+    "company": "szlab",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://szbl.zhiye.com",
+    "portalId": "c9579809-52b9-43f2-a34f-2e4ddcd07d35",
+    "portalUrl": "https://szbl.zhiye.com/jobs",
+    "locationText": "深圳市光明区 · 光明科学城（深圳湾实验室）",
+    "note": "北森招聘门户；详情在门户内展开，无单条可分享 URL，引用职位编号",
+    "jobs": [
+      {
+        "code": "J10610",
+        "family": "ai",
+        "type": "社招"
+      },
+      {
+        "code": "J10611",
+        "family": "ai",
+        "type": "社招"
+      },
+      {
+        "code": "J10582",
+        "family": "eng",
+        "type": "社招"
+      }
+    ]
+  },
+  {
+    "id": "dji-moka",
+    "company": "dji",
+    "city": "shenzhen",
+    "kind": "browser",
+    "portalUrl": "https://apply.careers.dji.com/social-recruitment/dji/168240?locale=zh-CN",
+    "note": "来自大疆官方实习招聘入口；只收录官网明确列出深圳工作地点的职位。",
+    "profile": "moka"
+  },
+  {
+    "id": "suat-imaging",
+    "company": "suat",
+    "city": "shenzhen",
+    "kind": "notice",
+    "portalUrl": "https://suat-sz.edu.cn/swyxgcxy/info/1061/1219.htm",
+    "checkedOn": "2026-11-30",
+    "note": "深圳理工大学生物医学工程学院公告。公告中的岗位方向与实时空缺分开计数。",
+    "jobs": [
+      {
+        "id": "imaging-intern",
+        "heading": "招聘岗位：实习生",
+        "evidence": "本科或研究生在读",
+        "title": "医学影像智能实验室实习生",
+        "family": "ai",
+        "type": "实习",
+        "track": "imaging",
+        "majors": [
+          "bme",
+          "ai",
+          "cs"
+        ],
+        "majorsBasis": "inferred",
+        "education": "本科或研究生在读",
+        "educationLevel": 2,
+        "requireText": "面向能固定投入时间的本科生和研究生，专业不限。公告要求具备基础编程、深度学习和英文阅读能力。申请材料及邮箱见学校原文。"
+      },
+      {
+        "id": "imaging-ra",
+        "heading": "招聘岗位：科研助理",
+        "title": "医学影像智能实验室科研助理",
+        "family": "ai",
+        "type": "科研",
+        "track": "imaging",
+        "majors": [
+          "bme",
+          "ai",
+          "cs"
+        ],
+        "majorsBasis": "inferred",
+        "requireText": "参与实验室医学影像与人工智能研究。具体岗位要求、申请材料及联系方式见学校原文。"
+      }
+    ]
+  },
+  {
+    "id": "siat-bmo",
+    "company": "siat",
+    "city": "shenzhen",
+    "kind": "notice",
+    "portalUrl": "https://bmo.siat.ac.cn/jobs_5/",
+    "checkedOn": "2026-11-30",
+    "note": "生物医学光学与分子影像研究中心官网公告。客座学生按科研交流归类。",
+    "jobs": [
+      {
+        "id": "optics-visiting",
+        "heading": "客座学生-工程/物理/生物医学方向",
+        "evidence": "在读硕士生或博士生",
+        "title": "生物医学光学与分子影像中心客座学生",
+        "family": "med",
+        "type": "科研",
+        "track": "imaging",
+        "majors": [
+          "bme",
+          "ee",
+          "cs"
+        ],
+        "majorsBasis": "explicit",
+        "education": "硕士或博士在读",
+        "educationLevel": 3,
+        "requireText": "面向已完成基础课程的在读硕士和博士。工程、物理及生物医学相关背景均可，研究经历优先。"
+      },
+      {
+        "id": "optics-research",
+        "heading": "研究岗位-工程/物理/生物医学方向",
+        "evidence": "研究助理",
+        "title": "生物医学光学与分子影像中心科研岗位",
+        "family": "med",
+        "type": "科研",
+        "track": "imaging",
+        "majors": [
+          "bme"
+        ],
+        "majorsBasis": "explicit",
+        "requireText": "公告包含博士后、助理研究员与研究助理等岗位。各方向的学历、工作与申请要求见中心官网。"
+      }
+    ]
+  },
+  {
+    "id": "snibe",
+    "company": "snibe",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://snibe.zhiye.com",
+    "portalId": "052b5126-e49d-4b40-9e38-b12c2b74c1a0",
+    "portalUrl": "https://snibe.zhiye.com/campus/jobs",
+    "discover": true,
+    "note": "北森公开招聘目录。只发布明确写明深圳的相关实习。"
+  },
+  {
+    "id": "sonoscape-moka",
+    "company": "sonoscape",
+    "city": "shenzhen",
+    "kind": "browser",
+    "portalUrl": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/",
+    "note": "开立医疗官网链接的招聘目录。实习类型使用标题或门户字段判定。",
+    "profile": "moka",
+    "projectTitle": "2027届实习生招聘专场"
+  },
+  {
+    "id": "philips",
+    "company": "philips",
+    "city": "shenzhen",
+    "kind": "phenom",
+    "portalUrl": "https://www.careers.philips.com/global/en/search-results?keywords=Shenzhen"
+  },
+  {
+    "id": "siemens-healthineers",
+    "company": "siemens-healthineers",
+    "city": "shenzhen",
+    "kind": "phenom",
+    "portalUrl": "https://careers.siemens-healthineers.com/global/en/search-results?keywords=Shenzhen"
+  },
+  {
+    "id": "huawei",
+    "company": "huawei",
+    "city": "shenzhen",
+    "kind": "browser",
+    "portalUrl": "https://career.huawei.com/cn/campus-recruitment-job-list?recruitmentType=INTERN",
+    "profile": "huawei"
+  },
+  {
+    "id": "alibaba",
+    "company": "alibaba",
+    "city": "shenzhen",
+    "kind": "browser",
+    "portalUrl": "https://campus-talent.alibaba.com/campus/position",
+    "profile": "alibaba"
+  },
+  {
+    "id": "bytedance",
+    "company": "bytedance",
+    "city": "shenzhen",
+    "kind": "browser",
+    "portalUrl": "https://jobs.bytedance.com/campus/position",
+    "profile": "bytedance"
+  },
+  {
+    "id": "tencent",
+    "company": "tencent",
+    "city": "shenzhen",
+    "kind": "tencent",
+    "portalUrl": "https://join.qq.com/post.html?query=p_104",
+    "projects": [
+      104
+    ]
+  }
+]

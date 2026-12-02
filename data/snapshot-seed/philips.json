@@ -1,0 +1,119 @@
+{
+  "company": "philips",
+  "city": "shenzhen",
+  "portalUrl": "https://www.careers.philips.com/global/en/search-results?keywords=Shenzhen",
+  "fetchedAt": "2026-12-02T16:41:21.558Z",
+  "checkedOn": "2026-12-03",
+  "portalTotal": 49,
+  "portalScanned": 49,
+  "complete": false,
+  "excludedUnconfirmed": 43,
+  "jobs": [
+    {
+      "externalId": "594921",
+      "title": "Marketing Intern - Shenzhen Philips Innovation Center",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "Shenzhen, Guangdong, China",
+      "locationBasis": "stated",
+      "url": "https://www.careers.philips.com/global/en/job/PHILUS594921ENGLOBAL",
+      "directPosting": true,
+      "education": "未披露",
+      "educationLevel": null,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": []
+      }
+    },
+    {
+      "externalId": "592810",
+      "title": "Industrial Design Internship - Shaving Experience Design",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "Shenzhen, Guangdong, China",
+      "locationBasis": "stated",
+      "url": "https://www.careers.philips.com/global/en/job/PHILUS592810ENGLOBAL",
+      "directPosting": true,
+      "education": "未披露",
+      "educationLevel": null,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": []
+      }
+    },
+    {
+      "externalId": "593930",
+      "title": "Marketing Intern, Hair Care",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "Shenzhen, Guangdong, China",
+      "locationBasis": "stated",
+      "url": "https://www.careers.philips.com/global/en/job/PHILUS593930ENGLOBAL",
+      "directPosting": true,
+      "education": "未披露",
+      "educationLevel": null,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": []
+      }
+    },
+    {
+      "externalId": "593929",
+      "title": "Marketing Intern, Hair Care",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "Shenzhen, Guangdong, China",
+      "locationBasis": "stated",
+      "url": "https://www.careers.philips.com/global/en/job/PHILUS593929ENGLOBAL",
+      "directPosting": true,
+      "education": "未披露",
+      "educationLevel": null,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": []
+      }
+    },
+    {
+      "externalId": "595422",
+      "title": "Internship Consumer Marketing, Shaving category",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "Shenzhen, Guangdong, China",
+      "locationBasis": "stated",
+      "url": "https://www.careers.philips.com/global/en/job/PHILUS595422ENGLOBAL",
+      "directPosting": true,
+      "education": "未披露",
+      "educationLevel": null,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": []
+      }
+    }
+  ],
+  "missing": []
+}

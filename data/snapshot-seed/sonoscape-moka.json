@@ -1,0 +1,273 @@
+{
+  "company": "sonoscape",
+  "city": "shenzhen",
+  "portalUrl": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/",
+  "note": "开立医疗官网链接的招聘目录。实习类型使用标题或门户字段判定。",
+  "fetchedAt": "2026-12-02T16:41:08.966Z",
+  "checkedOn": "2026-12-03",
+  "portalTotal": 11,
+  "portalScanned": 11,
+  "complete": true,
+  "excludedUnconfirmed": 1,
+  "jobs": [
+    {
+      "externalId": "af30a801-a8e7-44a7-af47-c4daff3070dc",
+      "title": "图像处理算法工程师（超声）（实习）",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/job/af30a801-a8e7-44a7-af47-c4daff3070dc",
+      "directPosting": true,
+      "education": "硕士",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "C++",
+          "OpenCV",
+          "医学影像",
+          "图像处理"
+        ]
+      }
+    },
+    {
+      "externalId": "a107cedb-2776-4732-bc30-d889e4c35c5a",
+      "title": "图像处理算法工程师-博士（内镜）（实习）",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/job/a107cedb-2776-4732-bc30-d889e4c35c5a",
+      "directPosting": true,
+      "education": "博士",
+      "educationLevel": 4,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "医学影像",
+          "图像处理"
+        ]
+      }
+    },
+    {
+      "externalId": "53b3a3ae-a28c-4eab-b177-735244c7b164",
+      "title": "电源工程师（实习）",
+      "family": "hw",
+      "type": "实习",
+      "status": "open",
+      "location": "广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/job/53b3a3ae-a28c-4eab-b177-735244c7b164",
+      "directPosting": true,
+      "education": "硕士",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "PCB"
+        ]
+      }
+    },
+    {
+      "externalId": "64cc7203-f995-4ea2-8925-90761b956387",
+      "title": "图像处理算法工程师-博士（超声）（实习）",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "湖北·武汉市 广东·深圳市 上海市 北京市",
+      "locationBasis": "stated",
+      "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/job/64cc7203-f995-4ea2-8925-90761b956387",
+      "directPosting": true,
+      "education": "博士",
+      "educationLevel": 4,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "C++",
+          "MATLAB",
+          "OpenCV",
+          "医学影像",
+          "图像处理"
+        ]
+      }
+    },
+    {
+      "externalId": "9d6f1b24-7d5e-44f0-8df8-8e8eeb7593a4",
+      "title": "AI算法工程师（实习）",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "湖北·武汉市 广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/job/9d6f1b24-7d5e-44f0-8df8-8e8eeb7593a4",
+      "directPosting": true,
+      "education": "硕士",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "医学影像",
+          "图像处理",
+          "深度学习",
+          "多模态"
+        ]
+      }
+    },
+    {
+      "externalId": "7b81672c-8f62-43e9-ac14-6a7dfb8c56f3",
+      "title": "信号处理算法工程师-博士（超声）（实习）",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "广东·深圳市 上海市 北京市 湖北·武汉市",
+      "locationBasis": "stated",
+      "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/job/7b81672c-8f62-43e9-ac14-6a7dfb8c56f3",
+      "directPosting": true,
+      "education": "博士",
+      "educationLevel": 4,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "C++",
+          "Verilog",
+          "图像处理",
+          "信号处理"
+        ]
+      }
+    },
+    {
+      "externalId": "0f049c43-b337-464e-9464-df2377f62205",
+      "title": "AI算法工程师-博士（实习）",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "湖北·武汉市 广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/job/0f049c43-b337-464e-9464-df2377f62205",
+      "directPosting": true,
+      "education": "博士",
+      "educationLevel": 4,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "C++",
+          "医学影像",
+          "图像处理",
+          "信号处理",
+          "深度学习"
+        ]
+      }
+    },
+    {
+      "externalId": "66b0ecd4-d903-4987-b6ae-3f1efbd3954b",
+      "title": "机械工程师（实习）",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/job/66b0ecd4-d903-4987-b6ae-3f1efbd3954b",
+      "directPosting": true,
+      "education": "硕士",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": true,
+        "verifiedMinimum": true,
+        "skills": [
+          "机械设计",
+          "机械仿真"
+        ]
+      }
+    },
+    {
+      "externalId": "1faea90a-036e-46f7-b146-a4f200b2cb2d",
+      "title": "图像处理算法工程师（内镜）（实习）",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/job/1faea90a-036e-46f7-b146-a4f200b2cb2d",
+      "directPosting": true,
+      "education": "硕士",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "C++",
+          "MATLAB",
+          "图像处理"
+        ]
+      }
+    },
+    {
+      "externalId": "67b8b403-386d-4e7a-9bc7-04ac1b194cad",
+      "title": "嵌入式硬件工程师（实习）",
+      "family": "hw",
+      "type": "实习",
+      "status": "open",
+      "location": "广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/job/67b8b403-386d-4e7a-9bc7-04ac1b194cad",
+      "directPosting": true,
+      "education": "硕士",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "C++",
+          "PCB"
+        ]
+      }
+    }
+  ],
+  "missing": []
+}

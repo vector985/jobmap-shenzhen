@@ -1,0 +1,13 @@
+{
+  "company": "alibaba",
+  "city": "shenzhen",
+  "portalUrl": "https://campus-talent.alibaba.com/campus/position",
+  "fetchedAt": "2026-12-02T16:41:36.585Z",
+  "checkedOn": "2026-12-03",
+  "portalTotal": 68,
+  "portalScanned": 68,
+  "complete": true,
+  "excludedUnconfirmed": 68,
+  "jobs": [],
+  "missing": []
+}

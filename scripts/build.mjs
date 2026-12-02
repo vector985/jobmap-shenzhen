@@ -1,0 +1,204 @@
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { jobIdentity, listedPosting } from './crawler/official-catalog.mjs';
+import { shenzhenInternshipPage } from './shenzhen-internship-page.mjs';
+import { discoveredPilotJobs } from './crawler/pilot-catalog.mjs';
+import { readOfficialSnapshot } from './crawler/snapshot-files.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DATA_DIR = path.join(ROOT, 'data');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+const DIST = path.join(ROOT, 'dist');
+
+const VIEW = { w: 1180, h: 700 };
+const MERCATOR_R = 6378137;
+
+const readJson = async (file) => JSON.parse(await fs.readFile(file, 'utf8'));
+const sha1 = (buf) => crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8);
+const esc = (value) =>
+  String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
+const mx = (lng) => (MERCATOR_R * lng * Math.PI) / 180;
+const my = (lat) => MERCATOR_R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+
+function geoBounds(geo) {
+  const features = geo.features;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const feature of features) {
+    for (const polygon of featureRings(feature)) {
+      for (const ring of polygon) {
+        for (const [lng, lat] of ring) {
+          const x = mx(lng);
+          const y = my(lat);
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+  }
+  return minX <= maxX && minY <= maxY ? [minX, maxX, minY, maxY] : null;
+}
+
+function segDistSq(p, a, b) {
+  let x = a[0];
+  let y = a[1];
+  let dx = b[0] - x;
+  let dy = b[1] - y;
+  if (dx !== 0 || dy !== 0) {
+    const t = ((p[0] - x) * dx + (p[1] - y) * dy) / (dx * dx + dy * dy);
+    if (t > 1) { x = b[0]; y = b[1]; }
+    else if (t > 0) { x += dx * t; y += dy * t; }
+  }
+  dx = p[0] - x;
+  dy = p[1] - y;
+  return dx * dx + dy * dy;
+}
+
+/** Ramer–Douglas–Peucker，压缩行政边界点数。 */
+function simplify(points, eps) {
+  if (points.length < 3) return points;
+  const keep = new Uint8Array(points.length);
+  keep[0] = keep[points.length - 1] = 1;
+  const stack = [[0, points.length - 1]];
+  const threshold = eps * eps;
+  while (stack.length) {
+    const [first, last] = stack.pop();
+    let maxDist = 0;
+    let index = -1;
+    for (let i = first + 1; i < last; i++) {
+      const d = segDistSq(points[i], points[first], points[last]);
+      if (d > maxDist) { maxDist = d; index = i; }
+    }
+    if (maxDist > threshold && index > -1) {
+      keep[index] = 1;
+      stack.push([first, index], [index, last]);
+    }
+  }
+  return points.filter((_, i) => keep[i]);
+}
+
+function featureRings(feature) {
+  const geom = feature.geometry;
+  if (!geom) return [];
+  if (geom.type === 'Polygon') return [geom.coordinates];
+  if (geom.type === 'MultiPolygon') return geom.coordinates;
+  return [];
+}
+
+function districtPaths(geo, toPx) {
+  const labels = [];
+  const paths = [];
+  for (const feature of geo.features) {
+    const name = feature.properties?.name || '';
+    const rings = featureRings(feature);
+    let d = '';
+    for (const polygon of rings) {
+      for (const ring of polygon) {
+        const px = simplify(ring.map(([lng, lat]) => toPx(lng, lat)), 0.75);
+        if (px.length < 3) continue;
+        d += `M${px.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L')}Z`;
+      }
+    }
+    if (d) paths.push(`<path class="district" vector-effect="non-scaling-stroke" d="${d}"></path>`);
+
+    const center = feature.properties?.centroid || feature.properties?.center;
+    if (center) {
+      const [x, y] = toPx(center[0], center[1]);
+      if (x > -60 && x < VIEW.w + 60 && y > -40 && y < VIEW.h + 40) {
+        labels.push({ x, y, name });
+      }
+    }
+  }
+  return { paths: paths.join(''), labels };
+}
+
+const brandMark = `<svg class="brand-mark" viewBox="0 0 20 20" aria-hidden="true">
+  <rect x="0" y="0" width="9" height="9" rx="2.2" fill="currentColor"></rect>
+  <rect x="11" y="0" width="9" height="9" rx="2.2" fill="currentColor" opacity=".32"></rect>
+  <rect x="0" y="11" width="9" height="9" rx="2.2" fill="currentColor" opacity=".32"></rect>
+  <rect x="11" y="11" width="9" height="9" rx="2.2" fill="currentColor" opacity=".92"></rect>
+</svg>`;
+
+function reconcilePortalJobs(records, snapshots) {
+  return records.flatMap((record) => {
+    if (!record.snapshotCompany) return [record];
+    const snapshot = snapshots.get(record.snapshotCompany);
+    if (snapshot?.city !== 'shenzhen' || snapshot.company !== record.snapshotCompany) return [];
+    const job = snapshot.jobs.find((entry) => jobIdentity(entry) === jobIdentity({ jobCode: record.code }));
+    if (!job?.jobCode || !['实习', 'intern'].includes(job.type)) return [];
+    if (!listedPosting({ ...job, record: job.record || 'posting' })) return [];
+    return [{
+      ...record,
+      checked: job.lastVerifiedOn || job.checkedOn || snapshot.checkedOn || record.checked,
+      url: snapshot.portalUrl || record.url,
+    }];
+  });
+}
+
+const [geo, majors, records, employers, css, js] = await Promise.all([
+  readJson(path.join(DATA_DIR, 'geo', '440300.json')),
+  readJson(path.join(DATA_DIR, 'majors.json')),
+  readJson(path.join(DATA_DIR, 'shenzhen-bme-internships.json')),
+  readJson(path.join(DATA_DIR, 'shenzhen-bme-employers.json')),
+  fs.readFile(path.join(PUBLIC_DIR, 'shenzhen-internships.css')),
+  fs.readFile(path.join(PUBLIC_DIR, 'shenzhen-internships.js')),
+]);
+const tracks = majors.find((major) => major.id === 'bme')?.tracks;
+if (!tracks?.length) throw new Error('缺少生医工专业方向');
+const bounds = geoBounds(geo);
+if (!bounds) throw new Error('缺少深圳行政区划');
+const [west, east, south, north] = bounds;
+const scale = Math.min((VIEW.w - 96) / (east - west), (VIEW.h - 90) / (north - south));
+const map = districtPaths(geo, (lng, lat) => [
+  VIEW.w / 2 + (mx(lng) - (west + east) / 2) * scale,
+  VIEW.h / 2 - (my(lat) - (south + north) / 2) * scale,
+]);
+
+const sources = new Set([
+  ...employers.map((employer) => employer.catalog).filter(Boolean),
+  ...records.map((record) => record.snapshotCompany).filter(Boolean),
+]);
+const snapshots = new Map(await Promise.all([...sources].map(async (id) => [id, await readOfficialSnapshot(DATA_DIR, id)])));
+const allJobs = [
+  ...reconcilePortalJobs(records, snapshots),
+  ...discoveredPilotJobs(employers, snapshots, records, map.labels.map((label) => label.name)),
+];
+const daily = await readJson(path.join(DATA_DIR, 'cache', 'bme-daily.json')).catch((error) => {
+  if (error.code !== 'ENOENT') throw error;
+  return null;
+});
+const jobs = allJobs.filter((job) => daily?.postings?.[job.url]?.state !== 'closed');
+const assets = {
+  bmeCss: 'shenzhen-internships.' + sha1(css) + '.css',
+  bmeJs: 'shenzhen-internships.' + sha1(js) + '.js',
+};
+const page = { jobs, tracks, employers, ...map, brandMark, esc, assets, view: VIEW };
+const home = shenzhenInternshipPage({ ...page, prefix: './' });
+const shared = shenzhenInternshipPage({ ...page, prefix: '../' });
+
+// dist is generated. Resolve it before replacing the old build.
+const root = await fs.realpath(ROOT);
+const priorOutput = await fs.realpath(DIST).catch((error) => {
+  if (error.code !== 'ENOENT') throw error;
+  return null;
+});
+if (priorOutput && priorOutput !== path.join(root, 'dist')) throw new Error('dist 不在项目目录内');
+await fs.rm(DIST, { recursive: true, force: true });
+const assetsDir = path.join(DIST, 'assets');
+const sharedDir = path.join(DIST, 'shenzhen-bme');
+await Promise.all([fs.mkdir(assetsDir, { recursive: true }), fs.mkdir(sharedDir, { recursive: true })]);
+await Promise.all([
+  fs.writeFile(path.join(DIST, 'index.html'), home),
+  fs.writeFile(path.join(sharedDir, 'index.html'), shared),
+  fs.writeFile(path.join(assetsDir, assets.bmeCss), css),
+  fs.writeFile(path.join(assetsDir, assets.bmeJs), js),
+]);
+console.log('构建完成：深圳生医工实习地图 → dist/');

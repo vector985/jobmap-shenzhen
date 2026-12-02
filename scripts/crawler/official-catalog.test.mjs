@@ -1,0 +1,139 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { collectPages, listedPosting, mergeSnapshot, shenzhenLocations } from './official-catalog.mjs';
+import { readMoka } from './moka.mjs';
+import { noticeSnapshot } from './notice.mjs';
+import { compactSnapshot, discoveredPilotJobs } from './pilot-catalog.mjs';
+import { isAllowed } from './robots.mjs';
+import { readPhenomPage, readTencent } from './public-boards.mjs';
+
+test('public listings use explicit work cities and official internship project names', async () => {
+  const source = { portalUrl: 'https://example.test/post.html?query=p_104', projects: [104] };
+  const data = [
+    { postId: '100', positionTitle: '机器学习', workCities: '深圳总部 北京', projectName: '日常实习' },
+    { postId: '101', positionTitle: '深圳团队算法', workCities: '北京', projectName: '日常实习' },
+    { postId: '102', positionTitle: '后端开发', workCities: '深圳', projectName: '应届毕业生' },
+  ];
+  const result = await readTencent(source, async (_, request) => {
+    assert.deepEqual(request.projectMappingIdList, [104]);
+    return JSON.stringify({ status: 0, data: { positionList: data, count: data.length } });
+  });
+  assert.deepEqual(result.jobs.map((job) => job.externalId), ['100']);
+  assert.equal(result.jobs[0].url, 'https://example.test/post_detail.html?postid=100');
+  assert.equal(result.complete, true);
+  assert.deepEqual(readPhenomPage('<script>phApp.ddo = {"a":{"status":200}}; phApp.pageName="search"</script>'), { a: { status: 200 } });
+});
+
+test('daily discovery only publishes relevant Shenzhen internships and deduplicates within an employer', () => {
+  const employer = { id: 'lab', name: '企业甲', aliases: ['甲'], catalog: 'lab' };
+  const open = { jobCode: 'J1', title: '视觉算法实习生', type: '实习', status: 'open',
+    locationBasis: 'stated', location: '深圳市南山区', checkedOn: '2026-12-02',
+    url: 'https://example.test/jobs', education: '本科及以上', educationLevel: 2,
+    requireText: '本科及以上学历，计算机相关专业，熟悉 Python 和 OpenCV' };
+  const jobs = [
+    open,
+    { ...open, jobCode: 'J2', status: 'closed' },
+    { ...open, jobCode: 'J3', locationBasis: 'office' },
+    { ...open, jobCode: 'J4', location: '上海' },
+    { ...open, jobCode: 'J5', type: '校招' },
+    { ...open, jobCode: 'J6', title: '行政实习生' },
+    { ...open, jobCode: 'J7', title: '硬件实习生' },
+  ];
+  const snapshots = new Map([['lab', { company: 'lab', city: 'shenzhen', jobs }]]);
+  const known = [{ org: '甲', code: 'J7', title: '已有岗位', url: 'https://example.test/jobs' },
+    { org: '其他机构', code: 'J1', title: open.title, url: 'https://other.example.test/' }];
+  const discovered = discoveredPilotJobs([employer], snapshots, known, ['南山区']);
+  assert.deepEqual(discovered.map((job) => [job.id, job.district, job.track, job.level]), [['lab-j1', '南山区', 'vision', 2]]);
+  assert.deepEqual(discovered[0].skills, ['Python', 'OpenCV']);
+  const compact = compactSnapshot(snapshots.get('lab'));
+  assert.equal(compact.jobs[0].requireText, undefined);
+  assert.deepEqual(discoveredPilotJobs([employer], new Map([['lab', compact]]), known, ['南山区']), discovered);
+});
+
+test('robots rules honor wildcards, query strings, end anchors and a more specific allow', () => {
+  const rules = { rules: [
+    { path: '/jobs/*?private=*', allow: false },
+    { path: '/jobs/test?private=view$', allow: true },
+  ] };
+  assert.equal(isAllowed(rules, '/jobs/test?private=view'), true);
+  assert.equal(isAllowed(rules, '/jobs/test?private=view-more'), false);
+  assert.equal(isAllowed(rules, '/jobs/test?public=view'), true);
+});
+
+test('a second complete scan adds new jobs and keeps disappeared records out of the live index', async () => {
+  const old = { jobCode: 'J1', record: 'posting', status: 'open', checkedOn: '2026-11-28' };
+  const next = { jobCode: 'J2', record: 'posting', status: 'open' };
+  const pages = [[next], [{ jobCode: 'J3' }]];
+  const scan = await collectPages(
+    ({ pageIndex }) => ({ items: pages[pageIndex], total: 2 }), (row) => row.jobCode.toLowerCase(), { pageSize: 1 },
+  );
+  assert.equal(scan.complete, true);
+  assert.equal(scan.rows.size, 2);
+  const jobs = mergeSnapshot([old], [next], { complete: true, seenIds: new Set(scan.rows.keys()), today: '2026-11-30' });
+  assert.deepEqual(jobs.filter(listedPosting).map((job) => job.jobCode), ['J2']);
+  assert.equal(jobs[1].checkedOn, '2026-11-28');
+  assert.equal(jobs[1].status, 'missing');
+});
+
+test('repeated or truncated pages and an observed but unclassified job keep the last verified record', async () => {
+  const item = { jobCode: 'J1', status: 'open', checkedOn: '2026-11-28' };
+  const scan = await collectPages(() => ({ items: [item], total: 2 }), (row) => row.jobCode, { pageSize: 1 });
+  assert.equal(scan.complete, false);
+  const options = { today: '2026-11-30' };
+  for (const optionsForScan of [{ complete: scan.complete }, { complete: true, seenIds: new Set(['j1']) }]) {
+    const [job] = mergeSnapshot([item], [], { ...options, ...optionsForScan });
+    assert.equal(job.status, 'open');
+    assert.equal(job.checkedOn, '2026-11-28');
+  }
+});
+
+test('a city mentioned in a team description does not establish a Shenzhen workplace', () => {
+  assert.deepEqual(shenzhenLocations({ Duty: '与深圳团队协作', locations: [{ cityName: '北京' }] }), []);
+  assert.deepEqual(shenzhenLocations({ Require: '工作地点：深圳市南山区、上海市' }), ['深圳市南山区']);
+  assert.deepEqual(shenzhenLocations({ locations: [{ provinceName: '广东', cityName: '深圳市' }] }), ['广东·深圳市']);
+});
+
+test('Moka uses a stable external ID, publishes only Shenzhen entries, and keeps a direct original URL', async () => {
+  const source = {
+    portalUrl: 'https://careers.example.test/social-recruitment/example/123',
+    orgId: 'example', siteId: '123', site: 'social', type: '实习',
+  };
+  const id = '29bc5fd9-902b-40d1-903c-d121d496c435';
+  const selected = {
+    id, orgId: 'example', title: '硬件实习生', status: 'open', locations: [{ cityName: '深圳市' }],
+  };
+  const other = {
+    ...selected, id: 'c287b4a6-dd1b-41ec-b829-49a625443008', locations: [{ cityName: '北京市' }],
+  };
+  const calls = [];
+  const result = await readMoka(source, async (url, data) => {
+    if (!data) return '<input id="init-data" value="{&quot;org&quot;:{&quot;id&quot;:&quot;example&quot;},&quot;siteId&quot;:123}">';
+    calls.push(data);
+    return JSON.stringify({ code: 0, data: String(url).endsWith('/jobs')
+      ? { jobStats: { orgId: 'example', total: 2 }, jobs: [selected, other] }
+      : { ...selected, jobDescription: '<p>本科及以上学历，电子信息专业。</p>' } });
+  });
+  assert.equal(result.complete, true);
+  assert.equal(result.jobs.length, 1);
+  assert.equal(result.excluded, 1);
+  assert.equal(result.jobs[0].url, `${source.portalUrl}#/job/${id}`);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].jobId, id);
+});
+
+test('notice snapshots retain separate roles on one source and reject changed evidence', () => {
+  const source = {
+    id: 'lab', company: 'lab', city: 'shenzhen', portalUrl: 'https://example.test/notice', checkedOn: '2026-11-30',
+    jobs: [
+      { id: 'intern', heading: '招聘岗位：实习生', evidence: '本科或研究生在读', title: '实习生', type: '实习' },
+      { id: 'ra', heading: '招聘岗位：科研助理', title: '科研助理', type: '科研' },
+    ],
+  };
+  const html = '<h2>招聘岗位：实习生</h2><p>本科或研究生在读</p><h2>招聘岗位：科研助理</h2>';
+  const snapshot = noticeSnapshot(source, { html });
+  assert.equal(snapshot.jobs.length, 2);
+  assert.deepEqual(snapshot.jobs.map((job) => job.status), ['unknown', 'unknown']);
+  assert.equal(snapshot.jobs[0].url, snapshot.jobs[1].url);
+  assert.notEqual(snapshot.jobs[0].externalId, snapshot.jobs[1].externalId);
+  assert.throws(() => noticeSnapshot(source, { html: html.replace('本科或研究生在读', '') }), /重新审核/);
+});

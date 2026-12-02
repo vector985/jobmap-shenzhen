@@ -1,0 +1,78 @@
+{
+  "company": "dji",
+  "city": "shenzhen",
+  "portalUrl": "https://apply.careers.dji.com/social-recruitment/dji/168240?locale=zh-CN",
+  "note": "来自大疆官方实习招聘入口；只收录官网明确列出深圳工作地点的职位。",
+  "fetchedAt": "2026-12-02T16:40:50.837Z",
+  "checkedOn": "2026-12-03",
+  "portalTotal": 4,
+  "portalScanned": 4,
+  "complete": true,
+  "excludedUnconfirmed": 1,
+  "jobs": [
+    {
+      "externalId": "0c922eee-5fa2-4710-96e9-8652e0d0dcb1",
+      "title": "备件计划岗（实习生）",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://apply.careers.dji.com/social-recruitment/dji/168240?locale=zh-CN#/job/0c922eee-5fa2-4710-96e9-8652e0d0dcb1",
+      "directPosting": true,
+      "education": "本科",
+      "educationLevel": 2,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": []
+      }
+    },
+    {
+      "externalId": "256bbb31-e6d7-4dbf-adf0-51ffc2ad2324",
+      "title": "服务站点运营（实习生）",
+      "family": "biz",
+      "type": "实习",
+      "status": "open",
+      "location": "广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://apply.careers.dji.com/social-recruitment/dji/168240?locale=zh-CN#/job/256bbb31-e6d7-4dbf-adf0-51ffc2ad2324",
+      "directPosting": true,
+      "education": "本科及以上",
+      "educationLevel": 2,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": []
+      }
+    },
+    {
+      "externalId": "5a1bbbf8-ace3-4ec2-96c6-5abddcc41520",
+      "title": "实习生（工业设计）",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "广东·深圳市",
+      "locationBasis": "stated",
+      "url": "https://apply.careers.dji.com/social-recruitment/dji/168240?locale=zh-CN#/job/5a1bbbf8-ace3-4ec2-96c6-5abddcc41520",
+      "directPosting": true,
+      "education": "未披露",
+      "educationLevel": null,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": []
+      }
+    }
+  ],
+  "missing": []
+}

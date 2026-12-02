@@ -1,0 +1,14 @@
+{
+  "company": "snibe",
+  "city": "shenzhen",
+  "portalUrl": "https://snibe.zhiye.com/campus/jobs",
+  "note": "北森公开招聘目录。只发布明确写明深圳的相关实习。",
+  "fetchedAt": "2026-12-02T16:40:53.602Z",
+  "checkedOn": "2026-12-03",
+  "portalTotal": 271,
+  "portalScanned": 271,
+  "complete": true,
+  "excludedUnconfirmed": 271,
+  "jobs": [],
+  "missing": []
+}

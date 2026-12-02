@@ -1,0 +1,44 @@
+# JOBMAP · 深圳生医工实习地图
+
+在深圳行政区地图上查找生医工相关实习，包括医疗企业、科研机构和适合有相关技能经验的跨行业岗位。点击搜索栏旁的「筛选」，可组合选择工作方向、工作区、本科／硕士／博士学历和公司类型。职位可按截止时间或最近核查时间排序。点击岗位查看技能、来源和申请方式。
+
+## 本地预览
+
+```powershell
+npm run build
+npm run dev
+```
+
+打开 [本地地图](http://127.0.0.1:4173/)。`/shenzhen-bme/` 是同一页面的分享地址。构建只会输出这两个入口及页面所需资源。
+
+## 岗位维护
+
+- [深圳实习目录](data/shenzhen-bme-internships.json) 保存岗位、招聘原文、工作地点、专业要求、申请方式和核对日期。只确认到深圳市的岗位在列表里显示「深圳」，数据的 `district` 为空。
+- [企业目录](data/shenzhen-bme-employers.json) 保存公司类型、别名与招聘入口。带 `catalog` 的公司使用相应的 [官方采集来源](data/official-sources.json)。
+- 学历最低门槛用 `level`，明确不限学历用 `0`。岗位明确限制学历阶段时填 `maxLevel`，原文明确接受例外时填 `exceptionLevel`。学历要求尚未确认的记录只在「不限学历」下展示。
+- 源页面列出截止日时填写 `deadline`，页面会按北京时间在截止日后隐藏该条目。其他记录需要人工复查。
+- 配置 `snapshotCompany` 和岗位编号的记录使用相应官方门户快照。可运行 `npm run crawl:official -- mindray` 更新迈瑞快照，再重新构建。
+- 深圳行政区划数据来自阿里云 DataV GeoAtlas。页面使用系统仿宋和 Times New Roman。
+
+## 每日更新
+
+`python scripts/update_site.py` 是供服务器和本地手动运行的更新入口。它调用现有 Node.js 招聘来源采集器，核对更新结果，再由现有构建程序生成 `dist/`。已有的 Codex 本地自动化仍按北京时间 08:00 运行 `npm run update:daily`。
+
+- 迈瑞和新产业用北森目录，大疆和开立用各自官网链接的 Moka 目录。自动新增仅采用官方目录中明确标为在招实习、列明深圳工作地点且符合本站方向的岗位。
+- 飞利浦和西门子医疗读取官网深圳搜索结果。华为读取校招实习目录，阿里读取研究型和项目型实习批次，字节读取深圳日常实习研发目录，腾讯读取校招日常实习目录。
+- Moka、华为、阿里及字节的公开目录通过 Playwright 读取。Windows 默认使用本机 Edge，Linux 安装 Chromium 可用 `npx playwright-core install --with-deps chromium`。分页未读完时保留未查到的旧记录。
+- `data/cache/bme-daily.json` 保存各来源的最近尝试、成功快照和职位状态。采集失败保留上一份成功快照。职位页面明确标记下线时，重新构建会隐藏该记录。
+
+## 上线后自动更新
+
+[GitHub Pages 工作流](.github/workflows/jobmap-pages.yml) 在默认分支按北京时间每天 08:15 触发，也可手动触发。它在云端采集和构建，再部署静态文件。基线快照供首次构建使用，跨次运行的招聘快照和链接状态保存在 `jobmap-state` 分支。快照保存岗位链接及筛选字段，工作流只部署 `dist/`。全部官方目录读取失败时，站点继续提供上一次部署的版本。
+
+首次启用时，把项目提交到 GitHub 仓库的默认分支，在 `Settings → Pages → Build and deployment` 中选择 `GitHub Actions`，然后在 `Actions` 手动运行 `Refresh and publish JobMap`。仓库策略需允许工作流更新 `jobmap-state` 分支。工作流会在部署记录里显示站点地址。使用其他托管服务时，可以在固定工作目录定时运行 `python scripts/update_site.py`，每次成功后发布 `dist/`，并在运行之间保留 `data/official/` 和 `data/cache/bme-daily.json`。
+
+## 验证
+
+`npm test` 检查采集分页、保留旧快照、工作地点判定和多岗位公告。在预览运行时，`node scripts/shot.mjs` 更新下方截图。
+
+| 桌面 | 手机 |
+| --- | --- |
+| ![深圳生医工桌面](docs/shots/v11-bme-desktop.png) | ![深圳生医工手机](docs/shots/v11-bme-mobile.png) |

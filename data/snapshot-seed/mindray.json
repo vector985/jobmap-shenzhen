@@ -1,0 +1,110 @@
+{
+  "company": "mindray",
+  "city": "shenzhen",
+  "portalUrl": "https://mindray.zhiye.com/jobs",
+  "note": "北森招聘门户；详情在门户内展开，无单条可分享 URL，引用职位编号",
+  "fetchedAt": "2026-12-02T16:40:48.099Z",
+  "checkedOn": "2026-12-03",
+  "portalTotal": 221,
+  "portalScanned": 221,
+  "complete": true,
+  "excludedUnconfirmed": 217,
+  "jobs": [
+    {
+      "jobCode": "J18901",
+      "title": "PHD03 图像系统算法研究工程师（博士）",
+      "family": "ai",
+      "type": "校招",
+      "status": "open",
+      "location": "深圳市南山区 · 迈瑞大厦（科技南十二路）",
+      "locationBasis": "office",
+      "url": "https://mindray.zhiye.com/jobs",
+      "education": "博士",
+      "educationLevel": 4,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": [
+          "图像处理",
+          "信号处理"
+        ]
+      }
+    },
+    {
+      "jobCode": "J18391",
+      "title": "Int03 医学信号处理算法研究工程师",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市南山区 · 迈瑞大厦（科技南十二路）",
+      "locationBasis": "office",
+      "url": "https://mindray.zhiye.com/jobs",
+      "education": "硕士及以上",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "C++",
+          "MATLAB",
+          "信号处理"
+        ]
+      }
+    },
+    {
+      "jobCode": "J18922",
+      "title": "PHD10 学术专员（超声影像产品）（博士）",
+      "family": "med",
+      "type": "校招",
+      "status": "open",
+      "location": "深圳市南山区 · 迈瑞大厦（科技南十二路）",
+      "locationBasis": "office",
+      "url": "https://mindray.zhiye.com/jobs",
+      "education": "博士",
+      "educationLevel": 4,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": [
+          "医学影像"
+        ]
+      }
+    },
+    {
+      "jobCode": "J18975",
+      "title": "RD01 医学信号处理算法研究工程师",
+      "family": "ai",
+      "type": "校招",
+      "status": "open",
+      "location": "深圳市南山区 · 迈瑞大厦（科技南十二路）",
+      "locationBasis": "office",
+      "url": "https://mindray.zhiye.com/jobs",
+      "education": "硕士及以上",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-03",
+      "lastVerifiedOn": "2026-12-03",
+      "evidence": {
+        "explicit": true,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "C++",
+          "MATLAB",
+          "信号处理"
+        ]
+      }
+    }
+  ],
+  "missing": []
+}
