@@ -108,7 +108,8 @@ export async function readPublicBrowser(source, pace) {
     page.setDefaultTimeout(18000);
     const open = async () => {
       await pace(source.portalUrl);
-      const response = await page.goto(source.portalUrl, { waitUntil: 'domcontentloaded', timeout: 22000 });
+      const waitUntil = source.profile === 'bytedance' ? 'commit' : 'domcontentloaded';
+      const response = await page.goto(source.portalUrl, { waitUntil, timeout: 22000 });
       if (!response?.ok() || new URL(page.url()).origin !== new URL(source.portalUrl).origin) {
         throw new Error('无法读取官方招聘页面');
       }

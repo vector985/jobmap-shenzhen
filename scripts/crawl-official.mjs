@@ -117,10 +117,17 @@ async function crawlNotice(source) {
 }
 
 async function crawlPublicBrowser(source) {
-  return readPublicBrowser(source, async (url) => {
+  const pace = async (url) => {
     const { target, delay } = await access(url);
     await politeDelay(target.host, delay);
-  });
+  };
+  try {
+    return await readPublicBrowser(source, pace);
+  } catch (error) {
+    if (source.profile !== 'bytedance' || error.name !== 'TimeoutError') throw error;
+    console.log('字节招聘页面加载超时，重新读取一次');
+    return readPublicBrowser(source, pace);
+  }
 }
 
 async function crawlPublicBoard(source, read) {

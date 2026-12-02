@@ -119,6 +119,7 @@ export async function readDynamicBoard(page, source, pace, open) {
     const guide = page.getByRole('button', { name: '关闭引导', exact: true });
     if (await guide.waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false)) await guide.click();
     const shenzhen = page.getByText('深圳', { exact: true }).filter({ visible: true }).first();
+    await shenzhen.waitFor({ timeout: 22000 });
     await capture(page, bytedance, () => shenzhen.click(), (request) => request.postDataJSON()?.location_code_list?.length > 0);
     const engineering = page.locator('[data-cy-value="研发"]').filter({ visible: true }).first();
     await capture(page, bytedance, () => engineering.click(), (request) => request.postDataJSON()?.job_category_id_list?.length > 0);
