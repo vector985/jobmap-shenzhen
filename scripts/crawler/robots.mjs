@@ -2,6 +2,7 @@
 // 遇到无法解析的行就忽略，不因为格式错误而放行。
 import fs from 'node:fs';
 import path from 'node:path';
+import { networkErrorReason, politeDelay, transientNetworkError } from './http.mjs';
 
 const CACHE_TTL = 1000 * 60 * 60 * 24; // 24h
 
@@ -84,21 +85,31 @@ export async function loadRobots(origin, uaToken, cacheDir) {
   }
   let text = '';
   let status = 0;
-  try {
-    const res = await fetch(`${origin}/robots.txt`, {
-      headers: { 'user-agent': uaToken, accept: 'text/plain,*/*' },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(10000),
-    });
-    status = res.status;
-    if (res.ok) text = await res.text();
-  } catch {
-    status = 0;
+  let reason;
+  const host = new URL(origin).host;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await politeDelay(host, 1200);
+    try {
+      const res = await fetch(`${origin}/robots.txt`, {
+        headers: { 'user-agent': uaToken, accept: 'text/plain,*/*' },
+        redirect: 'follow',
+        signal: AbortSignal.timeout(10000),
+      });
+      const body = res.ok ? await res.text() : '';
+      status = res.status;
+      text = body;
+      reason = undefined;
+      break;
+    } catch (error) {
+      reason = networkErrorReason(error);
+      if (attempt || !transientNetworkError(error)) break;
+    }
   }
   const group = parse(text, uaToken.replace(/\/.*$/, '').toLowerCase());
   const result = {
     origin,
     status,
+    ...(reason ? { reason } : {}),
     fetchedAt: new Date().toISOString(),
     delay: group.delay,
     sitemaps: group.sitemaps,

@@ -17,6 +17,18 @@ export async function politeDelay(host, ms) {
   lastHit.set(host, Date.now());
 }
 
+export function networkErrorReason(error) {
+  const causes = error.cause?.errors || [error.cause || error];
+  return [...new Set(causes.map((cause) => cause.code || cause.name).filter(Boolean))].join(', ') || error.name;
+}
+
+export function transientNetworkError(error) {
+  return error.name === 'TimeoutError' ||
+    networkErrorReason(error).split(', ').some((code) =>
+      /^(?:UND_ERR_(?:CONNECT_TIMEOUT|HEADERS_TIMEOUT|BODY_TIMEOUT|SOCKET)|EAI_AGAIN|ECONNRESET|ETIMEDOUT|ENETUNREACH)$/.test(code),
+    );
+}
+
 export function sha1(text) {
   return crypto.createHash('sha1').update(text).digest('hex');
 }

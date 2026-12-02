@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { UA, fetchPage, politeDelay } from './crawler/http.mjs';
+import { UA, fetchPage, networkErrorReason, politeDelay, transientNetworkError } from './crawler/http.mjs';
 import { isAllowed, loadRobots } from './crawler/robots.mjs';
 import { fetchJobPage, hiringTypeOfCategory, normalizeJob, parseJobCode } from './crawler/zhiye.mjs';
 import { collectPages, jobFamily, mergeSnapshot, shenzhenLocations } from './crawler/official-catalog.mjs';
@@ -25,7 +25,7 @@ async function access(url) {
   const target = new URL(url);
   const policy = await loadRobots(target.origin, UA, ROBOTS);
   if (![200, 404, 410].includes(policy.status)) {
-    throw new Error(`无法核对来源访问规则（HTTP ${policy.status}）`);
+    throw new Error(`无法核对来源访问规则（HTTP ${policy.status}${policy.reason ? '，' + policy.reason : ''}）`);
   }
   if (!isAllowed(policy, target.pathname + target.search)) throw new Error('来源的 robots.txt 禁止访问此路径');
   return { target, delay: Math.max(1200, (policy.delay || 0) * 1000) };
@@ -37,7 +37,13 @@ async function crawlZhiye(source) {
   const snapshot = await collectPages(
     async (options) => {
       await politeDelay(target.host, delay);
-      return fetchJobPage(source, { ...options, throttle: false });
+      try {
+        return await fetchJobPage(source, { ...options, throttle: false });
+      } catch (error) {
+        if (!transientNetworkError(error)) throw error;
+        await politeDelay(target.host, Math.max(delay, 2400));
+        return fetchJobPage(source, { ...options, throttle: false });
+      }
     },
     (item) => {
       const code = parseJobCode(item.JobAdName);
@@ -137,9 +143,7 @@ async function crawlPublicBoard(source, read) {
         }
         throw new Error('官方页面 HTTP ' + response.status);
       } catch (error) {
-        const networkError = error.name === 'TimeoutError' ||
-          /^(?:UND_ERR_|EAI_AGAIN$|ECONNRESET$|ETIMEDOUT$)/.test(error.cause?.code || '');
-        if (attempt || !networkError) throw error;
+        if (attempt || !transientNetworkError(error)) throw error;
       }
     }
   });
@@ -192,7 +196,8 @@ for (const source of sources) {
     console.log(`✓ ${source.id} · 观察到 ${scan.jobs.length} 条 · ${scan.complete ? '完整读取' : '部分读取'} · 跳过地点或编号未确认 ${scan.excluded || 0} 条`);
   } catch (error) {
     await fs.unlink(temporary).catch(() => {});
-    console.error(`✗ ${source.id} · ${error.message} · 保留上次快照`);
+    const reason = error.cause ? `（${networkErrorReason(error)}）` : '';
+    console.error(`✗ ${source.id} · ${error.message}${reason} · 保留上次快照`);
     process.exitCode = 1;
   }
 }
