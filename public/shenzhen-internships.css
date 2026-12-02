@@ -42,8 +42,19 @@ main { max-width: 1560px; margin: auto; padding: 16px 24px 15px; }
   color: var(--ink); background: var(--map-bg); display: grid; grid-template-rows: auto 1fr;
   min-height: 550px; height: var(--panel-height);
 }
-.map-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 20px 22px 12px; }
+.map-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 18px 10px; }
 .map-head h2, .result-head h2 { font-size: 17px; margin: 0; }
+.district-chips, .applied-filters { display: flex; flex-wrap: wrap; gap: 5px; }
+.district-chip, .applied-filter {
+  min-height: 29px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface);
+  font-size: 14px; white-space: nowrap;
+}
+.district-chip span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.district-chip:hover:not(:disabled), .district-chip[aria-pressed="true"], .applied-filter { border-color: #d4b4a4; color: var(--accent-hover); background: var(--accent-soft); }
+.district-chip:disabled { color: #60675f; background: transparent; cursor: default; }
+.applied-filters { margin-top: 8px; }
+.applied-filter::after { content: '×'; margin-left: 6px; }
+.applied-filter:hover { border-color: var(--accent); }
 .map-stage {
   position: relative; min-height: 0; display: grid;
   background: radial-gradient(ellipse at center, var(--map-bg) 48%, #eef0e9);
@@ -118,6 +129,8 @@ main { max-width: 1560px; margin: auto; padding: 16px 24px 15px; }
 .role-org { margin: 0; font-size: 14px; }
 .role-meta { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .role-meta span { margin: 0 2px; }
+.role-terms { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 5px 0 0; font-size: 14px; color: var(--muted); }
+.role-pay { color: var(--accent-hover); font-variant-numeric: tabular-nums; }
 .empty { margin: 4px 17px; padding: 14px; border-radius: 8px; background: var(--map-bg); color: var(--muted); line-height: 1.6; }
 .role-detail { width: min(575px, calc(100vw - 30px)); max-height: 88dvh; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); padding: 0; }
 .role-detail::backdrop { background: #191b1f74; }
@@ -147,7 +160,7 @@ main { max-width: 1560px; margin: auto; padding: 16px 24px 15px; }
   .pin-halo { r: 34px; }
   .pin-dot { r: 26px; }
   .pin-count { font-size: 29px; }
-  .map-head { padding: 12px 13px 5px; }
+  .map-head { padding: 9px 11px 6px; }
   .map-tools { right: 8px; bottom: 7px; }
   .map-tools button { width: 29px; height: 29px; }
   .search-pane { display: block; height: auto; }

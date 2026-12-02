@@ -1,4 +1,5 @@
 import { jobIdentity, listedPosting } from './official-catalog.mjs';
+import { readCommitment } from './internship-terms.mjs';
 
 const trackRules = [
   ['imaging', /医学影像|医学成像|生理信号|超声|内镜|医疗图像|医学信号/],
@@ -31,6 +32,7 @@ function discoveryEvidence(job) {
     verifiedMinimum: (job.educationBasis === 'stated' || /(?:博士|硕士|本科|学士|大专|专科)\s*(?:学历|学位)?\s*(?:及|或)?以上/.test(requirements)) &&
       [1, 2, 3, 4].includes(job.educationLevel),
     skills: searchableSkills.filter(([pattern]) => pattern.test(requirements)).map(([, name]) => name),
+    ...readCommitment(requirements),
   };
 }
 
@@ -62,7 +64,7 @@ export function discoveredPilotJobs(employers, snapshots, knownJobs, districts) 
           !['open'].includes(job.status) || job.locationBasis !== 'stated' || !/深圳|\bshenzhen\b/i.test(job.location || '') ||
           knownCodes.has(id) || knownTitles.has(job.title.replace(/\s+/g, '')) ||
           (job.directPosting && knownUrls.has(job.url))) return [];
-      const { explicit, mechanicalDesign, verifiedMinimum, skills } = discoveryEvidence(job);
+      const { explicit, mechanicalDesign, verifiedMinimum, skills, term, days } = discoveryEvidence(job);
       if (!explicit && /产品运营|策略产品|产品实习|市场营销|商务拓展|采购|财务|行政|数据标注|客服/.test(job.title)) return [];
       const medicalDesign = ['medical', 'multinational'].includes(employer.type) &&
         /机械工程师|结构工程师/.test(job.title) && mechanicalDesign;
@@ -83,6 +85,8 @@ export function discoveredPilotJobs(employers, snapshots, knownJobs, districts) 
         ...(verifiedMinimum ? { level: job.educationLevel } : {}),
         fit: explicit ? '原文列出生医工' : '技能相关 · 专业范围待确认',
         skills,
+        term,
+        days,
         apply: job.directPosting ? '打开岗位原文，核对深圳工作地点及申请条件。'
           : job.jobCode ? '打开官方招聘门户，搜索职位编号 ' + job.jobCode + '。'
           : '打开招聘门户，按岗位名称搜索并选择深圳。',

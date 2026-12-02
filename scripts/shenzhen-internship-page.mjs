@@ -1,3 +1,5 @@
+import { formatPay, readCommitment, validPay } from './crawler/internship-terms.mjs';
+
 const actionNames = {
   '机构公告': '查看机构公告',
   '招聘平台': '打开岗位原文',
@@ -30,6 +32,7 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, paths, labels,
         (job.level !== undefined && ![0, 1, 2, 3, 4].includes(job.level)) ||
         (job.maxLevel !== undefined && (![2, 3, 4].includes(job.maxLevel) || job.level === undefined || job.maxLevel < job.level)) ||
         (job.exceptionLevel !== undefined && (![2, 3].includes(job.exceptionLevel) || job.level === undefined || job.exceptionLevel >= job.level)) ||
+        (job.pay != null && !validPay(job.pay)) ||
         new URL(job.url).protocol !== 'https:' || !/^\d{4}-\d{2}-\d{2}$/.test(job.checked) ||
         (job.evidence && new URL(job.evidence).protocol !== 'https:') ||
         (job.deadline && !/^\d{4}-\d{2}-\d{2}$/.test(job.deadline))) {
@@ -40,6 +43,10 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, paths, labels,
 
   const visible = jobs.filter((job) => !job.deadline || job.deadline >= todayInShenzhen());
   const districts = [...new Set(visible.map((job) => job.district).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh'));
+  const districtCounts = new Map();
+  for (const job of visible) {
+    if (job.district) districtCounts.set(job.district, (districtCounts.get(job.district) || 0) + 1);
+  }
   const options = (values) => values.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
   const keyedOptions = (values) => values.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('');
   const employerLinks = employers.filter((employer) => employer.url);
@@ -51,34 +58,42 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, paths, labels,
   }).join('');
 
   const mapLabels = labels.map(({ x, y, name }) => {
-    const count = visible.filter((job) => job.district === name).length;
+    const count = districtCounts.get(name) || 0;
     const label = `<text class="map-label" y="${count ? 35 : 4}">${esc(name)}</text>`;
     const attrs = count ? `class="map-pin" data-district="${esc(name)}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(name)} ${count} 条机会"` : '';
     const pin = count ? `<circle class="pin-hit" r="29"/><circle class="pin-halo" r="23"/><circle class="pin-dot" r="17"/><text class="pin-count" dominant-baseline="central">${count}</text>` : '';
     return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" ${attrs}>${pin}${label}</g>`;
   }).join('');
+  const quickDistricts = [['', '全深圳'], ...districts.map((name) => [name, name])].map(([value, name]) => {
+    const count = value ? districtCounts.get(value) : visible.length;
+    return `<button class="district-chip" type="button" data-district="${esc(value)}" aria-pressed="${!value}">${esc(name)} <span>${count}</span></button>`;
+  }).join('');
 
   const cards = visible.map((j) => {
     const track = trackNames.get(j.track);
     const { type } = employerByName.get(j.org);
-    const search = [j.title, j.org, track, j.summary, j.requirements, j.district, j.location, j.code, ...(j.keywords || []), ...(j.skills || [])].join(' ');
+    const pay = formatPay(j.pay);
+    const days = j.days ?? readCommitment(j.term).days;
+    const search = [j.title, j.org, track, j.summary, j.requirements, j.district, j.location, j.code, j.term, pay, ...(j.keywords || []), ...(j.skills || [])].join(' ');
     let status = '平台原帖 · 状态待确认';
     if (j.deadline) status = '截止 ' + j.deadline;
     if (j.source === '机构公告') status = '公告可查 · 名额待确认';
     if (j.source === '招聘门户快照') status = '门户快照 · 待重核';
     if (j.source === '企业岗位页') status = '企业入口 · 状态待确认';
     if (j.officialObserved) status = '官方目录 · ' + j.checked.slice(5).replace('-', '/') + ' 核查';
-    return `<article class="role-card" id="${j.id}" data-track="${j.track}" data-company-type="${type}"${j.district ? ` data-district="${esc(j.district)}"` : ''} data-level="${j.level ?? ''}" data-max-level="${j.maxLevel ?? ''}" data-exception-level="${j.exceptionLevel ?? ''}" data-search="${esc(search)}" data-deadline="${esc(j.deadline || '')}" data-checked="${esc(j.checked)}">
+    return `<article class="role-card" id="${j.id}" data-track="${j.track}" data-company-type="${type}"${j.district ? ` data-district="${esc(j.district)}"` : ''}${days ? ` data-days="${days}"` : ''}${pay ? ' data-pay' : ''} data-level="${j.level ?? ''}" data-max-level="${j.maxLevel ?? ''}" data-exception-level="${j.exceptionLevel ?? ''}" data-search="${esc(search)}" data-deadline="${esc(j.deadline || '')}" data-checked="${esc(j.checked)}">
       <div class="role-top"><span class="track-label" data-track="${j.track}">${esc(track)}</span><span class="role-status">${esc(status)}</span></div>
       <h3><button class="open-role" type="button" hidden>${esc(j.title)}</button><a class="role-fallback" href="${esc(j.url)}">${esc(j.title)}</a></h3>
       <p class="role-org">${esc(j.org)}</p>
       <p class="role-meta">${esc(j.district || '深圳')} <span>·</span> ${esc(j.education)} <span>·</span> ${esc(j.fit)}</p>
+      ${pay || j.term ? `<p class="role-terms">${pay ? `<strong class="role-pay">${esc(pay)}</strong>` : ''}${j.term ? `<span>${esc(j.term)}</span>` : ''}</p>` : ''}
       <template>
         ${j.summary ? `<p class="detail-summary">${esc(j.summary)}</p>` : ''}
         <dl>
           <dt>工作地点</dt><dd>${j.district ? esc(j.district) + ' · ' : ''}${esc(j.location)}</dd>
           <dt>学历与专业</dt><dd>${esc(j.education)} · ${esc(j.fit)}</dd>
           <dt>公司类型</dt><dd>${companyTypes[type]}</dd>
+          ${pay ? `<dt>薪资</dt><dd class="role-pay">${esc(pay)}</dd>` : ''}
           ${j.term ? `<dt>实习安排</dt><dd>${esc(j.term)}</dd>` : ''}
           ${j.requirements ? `<dt>任职要求</dt><dd>${esc(j.requirements)}</dd>` : ''}
           ${j.skills?.length ? `<dt>岗位技能</dt><dd class="detail-skills">${j.skills.map((skill) => `<span>${esc(skill)}</span>`).join('')}</dd>` : ''}
@@ -105,7 +120,7 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, paths, labels,
 <main aria-label="深圳生医工实习地图">
   <section class="workspace" aria-label="地图和实习列表">
     <div class="map-pane">
-      <div class="map-head"><h2>工作地点</h2></div>
+      <div class="map-head"><h2>工作地点</h2><div class="district-chips" role="group" aria-label="快捷选择工作区" hidden>${quickDistricts}</div></div>
       <div class="map-stage">
         <svg class="district-map" viewBox="0 0 ${view.w} ${view.h}" role="group" aria-label="深圳行政区机会分布">
           <g class="district-outline">${paths}</g><g>${mapLabels}</g>
@@ -124,7 +139,10 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, paths, labels,
           <label>工作区<select name="district"><option value="">全深圳</option>${options(districts)}</select></label>
           <label>我的学历<select name="level"><option value="">不限学历</option><option value="2">本科</option><option value="3">硕士</option><option value="4">博士</option></select></label>
           <label>公司类型<select name="companyType"><option value="">全部类型</option>${keyedOptions(Object.entries(companyTypes))}</select></label>
+          <label>每周可到岗<select name="days" aria-label="每周可到岗"><option value="">不限天数</option>${keyedOptions([2, 3, 4, 5].map((days) => [days, days + ' 天']))}</select></label>
+          <label>薪资<select name="pay" aria-label="薪资"><option value="">不限薪资</option><option value="listed">已标明金额</option></select></label>
         </div>
+        <div class="applied-filters" role="group" aria-label="已选筛选条件" hidden></div>
       </form>
       <div class="result-head">
         <h2 id="results-title" aria-live="polite">${visible.length} 条实习记录</h2>

@@ -6,6 +6,26 @@ import { noticeSnapshot } from './notice.mjs';
 import { compactSnapshot, discoveredPilotJobs } from './pilot-catalog.mjs';
 import { isAllowed } from './robots.mjs';
 import { readPhenomPage, readTencent } from './public-boards.mjs';
+import { formatPay, payFromPosting, readCommitment } from './internship-terms.mjs';
+
+test('compensation uses the original posting salary block and preserves its unit', () => {
+  const url = 'https://www.shixiseng.com/intern/inn_example';
+  const html = (value) => '<title>算法实习招聘-企业实习生招聘-实习僧</title><span class="job_money cutom_font">' +
+    value + '</span><footer>其他岗位 500-600/天</footer>';
+  assert.deepEqual(payFromPosting(html('200-300/天'), url), { min: 200, max: 300, period: 'day' });
+  assert.equal(formatPay(payFromPosting(html('50元/小时'), url)), '50 元/小时');
+  assert.equal(formatPay(payFromPosting(html('3000–4500元/月'), url)), '3000–4500 元/月');
+  assert.equal(payFromPosting(html('薪资面议'), url), null);
+  assert.equal(payFromPosting(html('200/天'), 'https://www.shixiseng.com/job-list'), undefined);
+});
+
+test('weekly availability uses the explicit minimum and ignores preferences', () => {
+  assert.deepEqual(readCommitment('可连续实习5个月，每周4-5天出勤'), { days: 4, term: '每周 4–5 天 · 5 个月' });
+  assert.deepEqual(readCommitment('能保证至少4个月及以上的实习，每周可出勤至少4天及以上'), {
+    days: 4, term: '每周至少 4 天 · 至少 4 个月',
+  });
+  assert.deepEqual(readCommitment('每周实习五天者优先；无需每周4天；每周3 天半'), { days: undefined, term: '' });
+});
 
 test('public listings use explicit work cities and official internship project names', async () => {
   const source = { portalUrl: 'https://example.test/post.html?query=p_104', projects: [104] };

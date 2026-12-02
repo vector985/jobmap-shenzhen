@@ -122,7 +122,12 @@
     "url": "https://www.shixiseng.com/intern/inn_lvplgtb6gmn6?pcm=pc_SearchList",
     "deadline": "2027-01-06",
     "checked": "2026-12-02",
-    "code": "J17247"
+    "code": "J17247",
+    "pay": {
+      "min": 150,
+      "max": 250,
+      "period": "day"
+    }
   },
   {
     "id": "gaoshi-quality",
@@ -141,7 +146,12 @@
     "source": "招聘平台",
     "url": "https://www.shixiseng.com/intern/inn_123srthcjr9h",
     "deadline": "2026-12-31",
-    "checked": "2026-12-02"
+    "checked": "2026-12-02",
+    "pay": {
+      "min": 120,
+      "max": 180,
+      "period": "day"
+    }
   },
   {
     "id": "siat-ai",
@@ -160,7 +170,12 @@
     "source": "招聘平台",
     "url": "https://www.shixiseng.com/intern/inn_lhucfkmigixj?pcm=pc_SearchList",
     "deadline": "2026-12-31",
-    "checked": "2026-12-02"
+    "checked": "2026-12-02",
+    "pay": {
+      "min": 120,
+      "max": 200,
+      "period": "day"
+    }
   },
   {
     "id": "siat-bmo-visiting",
@@ -278,7 +293,12 @@
     "source": "招聘平台",
     "url": "https://www.shixiseng.com/intern/inn_6v8p93au4ejr?pcm=pc_SearchList",
     "deadline": "2026-12-03",
-    "checked": "2026-12-02"
+    "checked": "2026-12-02",
+    "pay": {
+      "min": 100,
+      "max": 150,
+      "period": "day"
+    }
   },
   {
     "id": "shokz-health",
@@ -290,7 +310,7 @@
     "education": "硕士在读",
     "level": 3,
     "maxLevel": 3,
-    "term": "4–6 个月",
+    "term": "页首每周5天 · 正文4–6个月",
     "fit": "原文列出生医工",
     "summary": "做可穿戴设备的 PPG 生理信号与血氧算法研发。",
     "requirements": "生医工、电子工程或信号处理等专业硕士在读，需掌握数字信号处理和 Python 或 MATLAB。",
@@ -298,7 +318,12 @@
     "source": "招聘平台",
     "url": "https://www.shixiseng.com/intern/inn_hrudwiedfheh?pcm=pc_SearchList",
     "deadline": "2027-09-12",
-    "checked": "2026-12-02"
+    "checked": "2026-12-02",
+    "pay": {
+      "min": 300,
+      "max": 300,
+      "period": "day"
+    }
   },
   {
     "id": "ecoa-algorithm",
@@ -318,7 +343,12 @@
     "source": "招聘平台",
     "url": "https://www.shixiseng.com/intern/inn_wonrszmbpmnf?pcm=pc_SearchList",
     "deadline": "2027-11-16",
-    "checked": "2026-12-02"
+    "checked": "2026-12-02",
+    "pay": {
+      "min": 150,
+      "max": 200,
+      "period": "day"
+    }
   },
   {
     "id": "csr-ai",
@@ -417,7 +447,12 @@
       "PCB",
       "硬件测试"
     ],
-    "checked": "2026-12-02"
+    "checked": "2026-12-02",
+    "pay": {
+      "min": 180,
+      "max": 250,
+      "period": "day"
+    }
   },
   {
     "id": "mindray-j19337",
@@ -441,7 +476,12 @@
       "Mindray",
       "自动化测试"
     ],
-    "checked": "2026-12-02"
+    "checked": "2026-12-02",
+    "pay": {
+      "min": 150,
+      "max": 300,
+      "period": "day"
+    }
   },
   {
     "id": "wegene-bioinfo",
@@ -465,7 +505,12 @@
       "生信",
       "统计分析"
     ],
-    "checked": "2026-12-02"
+    "checked": "2026-12-02",
+    "pay": {
+      "min": 180,
+      "max": 200,
+      "period": "day"
+    }
   },
   {
     "id": "huawei-cloud-algorithm",
@@ -581,7 +626,12 @@
       "多模态",
       "图像分割"
     ],
-    "checked": "2026-12-02"
+    "checked": "2026-12-02",
+    "pay": {
+      "min": 200,
+      "max": 400,
+      "period": "day"
+    }
   },
   {
     "id": "huize-agent",
@@ -605,7 +655,12 @@
       "NLP",
       "算法"
     ],
-    "checked": "2026-12-02"
+    "checked": "2026-12-02",
+    "pay": {
+      "min": 250,
+      "max": 300,
+      "period": "day"
+    }
   },
   {
     "id": "bytedance-feishu-backend",

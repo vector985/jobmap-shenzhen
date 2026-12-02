@@ -1,11 +1,14 @@
 const form = document.querySelector('.filters');
-const { q, district, level, track, companyType } = form.elements;
-const selectors = [track, district, level, companyType];
+const { q, district, level, track, companyType, days, pay } = form.elements;
+const selectors = [track, district, level, companyType, days, pay];
 const fields = [q, ...selectors];
 const filterToggle = form.querySelector('.filter-toggle');
 const filterPanel = form.querySelector('#job-filters');
 const filterCount = filterToggle.querySelector('.filter-count');
+const appliedFilters = form.querySelector('.applied-filters');
 const pins = [...document.querySelectorAll('.map-pin')];
+const districtChips = document.querySelector('.district-chips');
+const districtButtons = [...districtChips.querySelectorAll('button')];
 const cards = [...document.querySelectorAll('.role-card')];
 const directory = document.querySelector('.employer-directory');
 const employers = [...directory.querySelectorAll('.employer-item')];
@@ -47,6 +50,7 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
   const date = today();
   const counts = new Map();
   const degree = Number(level.value);
+  let totalBeforeDistrict = 0;
   let total = 0;
   for (const card of cards) {
     const data = card.dataset;
@@ -54,8 +58,13 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
       (data.level !== '' && Number(data.level) <= degree && (!data.maxLevel || degree <= Number(data.maxLevel)));
     const eligible = (!data.deadline || data.deadline >= date) && matchesEducation &&
       (!track.value || data.track === track.value) &&
+      (!days.value || (data.days && Number(data.days) <= Number(days.value))) &&
+      (!pay.value || data.pay !== undefined) &&
       (!companyType.value || data.companyType === companyType.value) && matchesQuery(data);
-    if (eligible && data.district) counts.set(data.district, (counts.get(data.district) || 0) + 1);
+    if (eligible) {
+      totalBeforeDistrict++;
+      if (data.district) counts.set(data.district, (counts.get(data.district) || 0) + 1);
+    }
     card.hidden = !eligible || Boolean(district.value && data.district !== district.value);
     if (!card.hidden) total++;
   }
@@ -65,6 +74,14 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
     pin.querySelector('.pin-count').textContent = count;
     pin.setAttribute('aria-pressed', String(district.value === pin.dataset.district));
     pin.setAttribute('aria-label', pin.dataset.district + ' ' + count + ' 条机会');
+  }
+  for (const button of districtButtons) {
+    const value = button.dataset.district;
+    const count = value ? counts.get(value) || 0 : totalBeforeDistrict;
+    const selected = value === district.value;
+    button.querySelector('span').textContent = count;
+    button.setAttribute('aria-pressed', String(selected));
+    button.disabled = Boolean(value && !count && !selected);
   }
   let employerTotal = 0;
   for (const employer of employers) {
@@ -79,9 +96,24 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
   empty.hidden = total > 0;
   sort.hidden = total < 2;
   reset.hidden = !fields.some((field) => field.value);
-  const activeFilters = selectors.filter((field) => field.value).length;
-  filterCount.hidden = activeFilters === 0;
-  filterCount.textContent = activeFilters;
+  const active = selectors.filter((field) => field.value);
+  appliedFilters.hidden = active.length === 0;
+  appliedFilters.replaceChildren(...active.map((field) => {
+    const label = field.selectedOptions[0].textContent;
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'applied-filter';
+    chip.textContent = label;
+    chip.setAttribute('aria-label', '移除筛选 ' + label);
+    chip.addEventListener('click', () => {
+      field.value = '';
+      render();
+      (appliedFilters.querySelector('button') || filterToggle).focus();
+    });
+    return chip;
+  }));
+  filterCount.hidden = active.length === 0;
+  filterCount.textContent = active.length;
   if (resetScroll) list.scrollTop = 0;
   if (updateUrl) {
     const url = new URL(location.href);
@@ -104,6 +136,7 @@ function showFilters(open) {
 
 showFilters(false);
 filterToggle.hidden = false;
+districtChips.hidden = false;
 filterToggle.addEventListener('click', () => showFilters(filterPanel.hidden));
 form.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || filterPanel.hidden || event.target === q) return;
@@ -130,6 +163,7 @@ function selectDistrict(pin) {
   render();
 }
 
+for (const button of districtButtons) button.addEventListener('click', () => selectDistrict(button));
 for (const pin of pins) {
   pin.addEventListener('click', () => selectDistrict(pin));
   pin.addEventListener('keydown', (event) => {

@@ -175,7 +175,11 @@ const daily = await readJson(path.join(DATA_DIR, 'cache', 'bme-daily.json')).cat
   if (error.code !== 'ENOENT') throw error;
   return null;
 });
-const jobs = allJobs.filter((job) => daily?.postings?.[job.url]?.state !== 'closed');
+const jobs = allJobs.flatMap((job) => {
+  const posting = daily?.postings?.[job.url];
+  if (posting?.state === 'closed') return [];
+  return [{ ...job, pay: posting?.pay === undefined ? job.pay : posting.pay }];
+});
 const assets = {
   bmeCss: 'shenzhen-internships.' + sha1(css) + '.css',
   bmeJs: 'shenzhen-internships.' + sha1(js) + '.js',

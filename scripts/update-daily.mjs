@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { UA, fetchPage, politeDelay } from './crawler/http.mjs';
 import { loadRobots, isAllowed } from './crawler/robots.mjs';
 import { extract, textOf } from './crawler/extract.mjs';
+import { payFromPosting } from './crawler/internship-terms.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const data = path.join(root, 'data');
@@ -105,7 +106,10 @@ async function inspectSources(employers, records, report) {
           let state = previous?.state || 'unknown';
           if (page.status === 410 || /当前职位已下线|该职位已下线|this job is no longer available/i.test(text)) state = 'closed';
           else if (new URL(url).hostname.endsWith('.shixiseng.com') && /投个简历/.test(text)) state = 'apply-link-visible';
-          report.postings[url] = { state, attempt, lastReadableAt: read ? at : previous?.lastReadableAt };
+          const pay = read && new URL(page.finalUrl).pathname === new URL(url).pathname
+            ? payFromPosting(page.body, page.finalUrl)
+            : undefined;
+          report.postings[url] = { state, attempt, lastReadableAt: read ? at : previous?.lastReadableAt, pay: pay === undefined ? previous?.pay : pay };
         }
       }
     }
