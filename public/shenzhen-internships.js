@@ -6,7 +6,6 @@ const filterToggle = form.querySelector('.filter-toggle');
 const filterPanel = form.querySelector('#job-filters');
 const filterCount = filterToggle.querySelector('.filter-count');
 const appliedFilters = form.querySelector('.applied-filters');
-const pins = [...document.querySelectorAll('.map-pin')];
 const districtChips = document.querySelector('.district-chips');
 const districtButtons = [...districtChips.querySelectorAll('button')];
 const cards = [...document.querySelectorAll('.role-card')];
@@ -21,8 +20,17 @@ const empty = document.querySelector('.empty');
 const reset = document.querySelector('.reset');
 const dialog = document.querySelector('.role-detail');
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
+const mappedEmployers = new Map([...document.querySelectorAll('.employer-marker')].map(({ dataset }) => [dataset.employer, dataset.name]));
 
 let previousQuery = '';
+let selectedEmployer = '';
+const updateMap = setupEmployerMap((id) => {
+  selectedEmployer = selectedEmployer === id ? '' : id;
+  render();
+  results.focus({ preventScroll: true });
+  results.scrollIntoView({ block: 'nearest' });
+});
+
 function readUrl() {
   const params = new URLSearchParams(location.search);
   for (const field of fields) {
@@ -31,6 +39,8 @@ function readUrl() {
   }
   sort.value = params.get('sort') || '';
   if (!sort.value) sort.value = '';
+  const employer = params.get('employer');
+  selectedEmployer = mappedEmployers.has(employer) ? employer : '';
 }
 
 function orderResults() {
@@ -49,6 +59,7 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
   };
   const date = today();
   const counts = new Map();
+  const employerCounts = new Map();
   const degree = Number(level.value);
   let totalBeforeDistrict = 0;
   let total = 0;
@@ -61,52 +72,54 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
       (!days.value || (data.days && Number(data.days) <= Number(days.value))) &&
       (!pay.value || data.pay !== undefined) &&
       (!companyType.value || data.companyType === companyType.value) && matchesQuery(data);
-    if (eligible) {
+    if (eligible && (!selectedEmployer || selectedEmployer === data.employer)) {
       totalBeforeDistrict++;
       if (data.district) counts.set(data.district, (counts.get(data.district) || 0) + 1);
     }
-    card.hidden = !eligible || Boolean(district.value && data.district !== district.value);
+    const inDistrict = eligible && (!district.value || data.district === district.value);
+    if (inDistrict) employerCounts.set(data.employer, (employerCounts.get(data.employer) || 0) + 1);
+    card.hidden = !inDistrict || Boolean(selectedEmployer && selectedEmployer !== data.employer);
     if (!card.hidden) total++;
   }
-  for (const pin of pins) {
-    const count = counts.get(pin.dataset.district) || 0;
-    pin.dataset.empty = String(count === 0);
-    pin.querySelector('.pin-count').textContent = count;
-    pin.setAttribute('aria-pressed', String(district.value === pin.dataset.district));
-    pin.setAttribute('aria-label', pin.dataset.district + ' ' + count + ' 条机会');
-  }
+  updateMap({
+    counts: employerCounts, district: district.value, companyType: companyType.value, selected: selectedEmployer,
+    restrictJobs: Boolean(track.value || level.value || days.value || pay.value), matchesQuery,
+  });
   for (const button of districtButtons) {
     const value = button.dataset.district;
     const count = value ? counts.get(value) || 0 : totalBeforeDistrict;
     const selected = value === district.value;
     button.querySelector('span').textContent = count;
     button.setAttribute('aria-pressed', String(selected));
-    button.disabled = Boolean(value && !count && !selected);
   }
   let employerTotal = 0;
   for (const employer of employers) {
     employer.hidden = Boolean(companyType.value && employer.dataset.companyType !== companyType.value) || !matchesQuery(employer.dataset);
     if (!employer.hidden) employerTotal++;
   }
-  directory.hidden = employerTotal === 0;
+  directory.hidden = employerTotal === 0 || Boolean(selectedEmployer);
   if (query !== previousQuery) directory.open = Boolean(query && employerTotal && total === 0);
   previousQuery = query;
   employerCount.textContent = employerTotal + ' 家';
-  results.textContent = total + ' 条实习记录' + (district.value ? ' · ' + district.value : '');
+  const employerName = mappedEmployers.get(selectedEmployer);
+  results.textContent = total + ' 条实习记录' + (employerName ? ' · ' + employerName : '') + (district.value ? ' · ' + district.value : '');
   empty.hidden = total > 0;
   sort.hidden = total < 2;
-  reset.hidden = !fields.some((field) => field.value);
-  const active = selectors.filter((field) => field.value);
+  reset.hidden = !selectedEmployer && !fields.some((field) => field.value);
+  const active = selectors.filter((field) => field.value).map((field) => ({
+    label: field.selectedOptions[0].textContent,
+    clear: () => { field.value = ''; },
+  }));
+  if (employerName) active.push({ label: employerName, clear: () => { selectedEmployer = ''; } });
   appliedFilters.hidden = active.length === 0;
-  appliedFilters.replaceChildren(...active.map((field) => {
-    const label = field.selectedOptions[0].textContent;
+  appliedFilters.replaceChildren(...active.map(({ label, clear }) => {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'applied-filter';
     chip.textContent = label;
     chip.setAttribute('aria-label', '移除筛选 ' + label);
     chip.addEventListener('click', () => {
-      field.value = '';
+      clear();
       render();
       (appliedFilters.querySelector('button') || filterToggle).focus();
     });
@@ -121,6 +134,8 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
     url.searchParams.delete('scope');
     if (sort.value) url.searchParams.set('sort', sort.value);
     else url.searchParams.delete('sort');
+    if (selectedEmployer) url.searchParams.set('employer', selectedEmployer);
+    else url.searchParams.delete('employer');
     for (const field of fields) {
       if (field.value.trim()) url.searchParams.set(field.name, field.value.trim());
       else url.searchParams.delete(field.name);
@@ -153,42 +168,16 @@ sort.addEventListener('change', () => {
 });
 reset.addEventListener('click', () => {
   form.reset();
+  selectedEmployer = '';
   directory.open = false;
   render();
   q.focus();
 });
 
-function selectDistrict(pin) {
-  district.value = district.value === pin.dataset.district ? '' : pin.dataset.district;
-  render();
-}
-
-for (const button of districtButtons) button.addEventListener('click', () => selectDistrict(button));
-for (const pin of pins) {
-  pin.addEventListener('click', () => selectDistrict(pin));
-  pin.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    selectDistrict(pin);
-  });
-}
-
-const map = document.querySelector('.district-map');
-const initial = map.viewBox.baseVal;
-const mapWidth = initial.width;
-const mapHeight = initial.height;
-let zoom = 1;
-for (const button of document.querySelectorAll('[data-zoom]')) {
+for (const button of districtButtons) {
   button.addEventListener('click', () => {
-    if (button.dataset.zoom === 'reset') zoom = 1;
-    else zoom = Math.max(1, Math.min(1.65, zoom * (button.dataset.zoom === 'in' ? 1.18 : 1 / 1.18)));
-    const active = pins.find((pin) => pin.getAttribute('aria-pressed') === 'true');
-    const center = active?.transform.baseVal.getItem(0).matrix;
-    const width = mapWidth / zoom;
-    const height = mapHeight / zoom;
-    const x = Math.max(0, Math.min(mapWidth - width, (center?.e ?? mapWidth / 2) - width / 2));
-    const y = Math.max(0, Math.min(mapHeight - height, (center?.f ?? mapHeight / 2) - height / 2));
-    map.setAttribute('viewBox', [x, y, width, height].join(' '));
+    district.value = district.value === button.dataset.district ? '' : button.dataset.district;
+    render();
   });
 }
 

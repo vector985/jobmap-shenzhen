@@ -15,6 +15,7 @@ npm run dev
 
 - [深圳实习目录](data/shenzhen-bme-internships.json) 保存岗位、招聘原文、工作地点、专业要求、申请方式和核对日期。只确认到深圳市的岗位在列表里显示「深圳」，数据的 `district` 为空。
 - [企业目录](data/shenzhen-bme-employers.json) 保存公司类型、别名与招聘入口。带 `catalog` 的公司使用相应的 [官方采集来源](data/official-sources.json)。
+- [机构地图点位](data/shenzhen-employer-locations.json) 以企业目录 ID 关联公开办公地址。参考位置使用与底图一致的 GCJ-02 经纬度，约到街区或园区。小窗显示地址出处、招聘入口及高德地图查看链接。工作区筛选仍按岗位资料中的工作区计算。
 - 工资字段 `pay` 包含最小金额 `min`、最大金额 `max` 和计薪单位 `period`。日薪、时薪和月薪按原文保留单位。每日更新检查实习僧同一岗位原帖的公开薪资栏。
 - 学历最低门槛用 `level`，明确不限学历用 `0`。岗位明确限制学历阶段时填 `maxLevel`，原文明确接受例外时填 `exceptionLevel`。学历要求尚未确认的记录只在「不限学历」下展示。
 - 源页面列出截止日时填写 `deadline`，页面会按北京时间在截止日后隐藏该条目。其他记录需要人工复查。

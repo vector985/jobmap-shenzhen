@@ -1,0 +1,69 @@
+{
+  "mindray": {
+    "district": "南山区", "point": [113.956, 22.538],
+    "address": "深圳市南山区科技南十二路迈瑞大厦", "place": "迈瑞大厦",
+    "focus": "生命信息监护 · 医学影像 · 体外诊断",
+    "source": "https://www.cninfo.com.cn/new/snapshot/companyDetailCn?code=300760"
+  },
+  "sonoscape": {
+    "district": "光明区", "point": [113.926, 22.756],
+    "address": "深圳市光明区光电北路368号开立医疗大厦", "place": "开立医疗大厦",
+    "focus": "超声影像 · 内镜 · 医疗器械研发",
+    "source": "https://www.sonoscape.com.cn/contact"
+  },
+  "siemens-healthineers": {
+    "district": "南山区", "point": [113.935, 22.547],
+    "address": "深圳市南山区高新中二道32号西门子医疗创新产业园", "place": "西门子深圳磁共振有限公司",
+    "focus": "磁共振 · 血管造影 · 医学影像设备",
+    "source": "https://www.siemens-healthineers.cn/about/ssmr"
+  },
+  "philips": {
+    "district": "南山区", "point": [113.943, 22.554],
+    "address": "深圳市南山区科技北三路2号（飞利浦金科威）", "place": "飞利浦金科威深圳",
+    "focus": "患者监护 · 医疗电子 · 健康科技",
+    "source": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20250115/6df6c4628cf148009a45b26600ec9cca.pdf"
+  },
+  "snibe": {
+    "district": "坪山区", "point": [114.387, 22.728],
+    "address": "深圳市坪山区锦绣东路23号新产业生物大厦", "place": "新产业生物大厦",
+    "focus": "体外诊断 · 化学发光 · 检验设备",
+    "source": "https://www.snibe.com/cn/supervision/"
+  },
+  "huawei": {
+    "district": "龙岗区", "point": [114.063, 22.654],
+    "address": "深圳市龙岗区坂田华为基地", "place": "华为坂田基地",
+    "focus": "计算机视觉 · 信号处理 · 嵌入式",
+    "source": "https://www.huawei.com/cn/contact-us"
+  },
+  "dji": {
+    "district": "南山区", "point": [113.943, 22.577],
+    "address": "深圳市南山区仙元路53号大疆天空之城", "place": "大疆天空之城",
+    "focus": "机器人 · 视觉感知 · 控制与嵌入式",
+    "source": "https://flysafe.dji.com/cn/terms/unlock"
+  },
+  "tencent": {
+    "district": "南山区", "point": [113.936, 22.523],
+    "address": "深圳市南山区海天二路33号腾讯滨海大厦", "place": "腾讯滨海大厦",
+    "focus": "算法 · 工程开发 · 多模态",
+    "source": "https://www.tencent.com/index.php/zh-cn/compliance.html"
+  },
+  "bytedance": {
+    "district": "南山区", "point": [113.941, 22.512],
+    "address": "深圳市南山区后海片区，字节跳动后海中心", "place": "深圳字节跳动后海中心",
+    "focus": "机器学习 · 计算机视觉 · 软件开发",
+    "source": "https://www.gaxf.cn/index.php/portfolio/cmbheq-2-3/"
+  },
+  "alibaba": {
+    "district": "南山区", "point": [113.943, 22.509],
+    "address": "深圳市南山区科苑南路3331号阿里中心", "place": "阿里中心",
+    "focus": "机器学习 · 云计算 · 软件开发",
+    "source": "https://www.sz.gov.cn/en_szgov/life/banks/index.html"
+  },
+  "szbl": {
+    "district": "光明区", "point": [113.913, 22.723],
+    "address": "深圳市光明区光侨路高科创新中心", "place": "光明区深圳湾实验室高科创新中心",
+    "focus": "神经成像 · 医学图像重建 · 科研仪器",
+    "source": "https://ditu.amap.com/place/B0G1PNHC11",
+    "label": "深圳湾实验室"
+  }
+}

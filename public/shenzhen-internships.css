@@ -39,7 +39,7 @@ main { max-width: 1560px; margin: auto; padding: 16px 24px 15px; }
 }
 .map-pane, .search-pane { border: 1px solid var(--line); border-radius: 17px; min-width: 0; overflow: hidden; }
 .map-pane {
-  color: var(--ink); background: var(--map-bg); display: grid; grid-template-rows: auto 1fr;
+  color: var(--ink); background: var(--map-bg); display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 550px; height: var(--panel-height);
 }
 .map-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 18px 10px; }
@@ -56,24 +56,60 @@ main { max-width: 1560px; margin: auto; padding: 16px 24px 15px; }
 .applied-filter::after { content: '×'; margin-left: 6px; }
 .applied-filter:hover { border-color: var(--accent); }
 .map-stage {
-  position: relative; min-height: 0; display: grid;
+  position: relative; min-height: 0; display: grid; isolation: isolate;
   background: radial-gradient(ellipse at center, var(--map-bg) 48%, #eef0e9);
 }
-.district-map { display: block; width: 100%; height: 100%; min-height: 0; }
+.district-map { display: block; width: 100%; height: 100%; min-height: 0; user-select: none; }
+.district-map[data-pannable] { cursor: grab; touch-action: none; }
+.district-map[data-pannable]:active { cursor: grabbing; }
 .district { fill: var(--land); stroke: var(--land-line); stroke-width: 1.15; }
-.map-label { text-anchor: middle; font-size: 19px; fill: var(--muted); pointer-events: none; }
-.map-pin { cursor: pointer; }
-.map-pin:focus-visible { outline: none; }
-.pin-hit { fill: transparent; }
-.pin-dot { fill: var(--accent); stroke: var(--map-bg); stroke-width: 2; }
-.pin-halo { fill: #b942122b; stroke: #b9421270; stroke-width: 1.2; }
-.pin-count { fill: #fff; text-anchor: middle; font-size: 18px; font-weight: 700; pointer-events: none; }
-.map-pin:hover .pin-halo, .map-pin:focus-visible .pin-halo, .map-pin[aria-pressed="true"] .pin-halo { stroke: var(--accent); stroke-width: 2.5; }
-.map-pin[data-empty="true"] .pin-dot { fill: #687069; }
-.map-pin[data-empty="true"] .pin-halo { fill: #68706925; stroke: #68706960; }
-.map-tools { position: absolute; right: 15px; bottom: 12px; display: grid; gap: 4px; }
+.map-label { text-anchor: middle; font-size: 19px; fill: #737b6d; pointer-events: none; }
+.map-tools { position: absolute; right: 15px; bottom: 12px; z-index: 2; display: grid; gap: 4px; }
 .map-tools button { width: 34px; height: 34px; border-radius: 8px; color: var(--ink); border: 1px solid var(--line); background: var(--surface); }
-.map-tools button:hover { background: var(--accent-soft); }
+.map-tools button:hover:not(:disabled) { background: var(--accent-soft); }
+.map-tools button:disabled { opacity: .45; cursor: default; }
+.employer-markers { position: absolute; inset: 0; pointer-events: none; }
+.employer-marker { position: absolute; color: var(--accent-hover); }
+.employer-marker[data-count="0"] { color: var(--muted); }
+.marker-dot {
+  position: absolute; z-index: 1; width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%;
+  transform: translate(-50%, -50%); background: currentColor; box-shadow: 0 0 0 2px var(--map-bg);
+  cursor: pointer; pointer-events: auto;
+}
+.employer-marker[data-count="0"] .marker-dot { background: var(--map-bg); }
+.marker-line { position: absolute; height: 1px; background: currentColor; opacity: .48; transform-origin: left center; }
+.employer-marker button {
+  position: absolute; z-index: 1; width: max-content; min-height: 28px; padding: 2px 7px;
+  background: #fdfdf8; color: inherit; border: 1px solid #d9dcd1; border-radius: 6px;
+  font-size: 14px; font-weight: 700; pointer-events: auto;
+}
+.employer-marker button:hover, .employer-marker button[aria-expanded="true"], .employer-selected button {
+  border-color: currentColor; background: var(--accent-soft);
+}
+.map-key { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 14px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+.map-key span::before {
+  content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border: 1px solid var(--accent-hover);
+  border-radius: 50%; background: var(--accent-hover);
+}
+.map-key span + span::before { border-color: var(--muted); background: transparent; }
+.employer-popover {
+  position: absolute; z-index: 3; top: 12px; right: 15px; width: min(315px, calc(100% - 30px)); max-height: calc(100% - 24px);
+  overflow: auto; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  box-shadow: 0 5px 24px #23282026;
+}
+.close-employer {
+  position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 7px;
+  background: transparent; font-size: 20px;
+}
+.employer-info h3 { margin: 0 32px 5px 0; font-size: 19px; line-height: 1.25; }
+.employer-info p { margin: 0; font-size: 14px; line-height: 1.45; }
+.employer-focus, .employer-jobs, .employer-address span { color: var(--muted); }
+.employer-info .employer-address { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+.employer-address span { display: block; }
+.employer-info .employer-jobs { margin-top: 7px; }
+.employer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; margin-top: 9px; font-size: 14px; }
+.employer-actions a { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 2px; }
+.employer-actions button { background: var(--accent); color: white; border: 0; border-radius: 7px; padding: 6px 8px; }
 .search-pane {
   display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--surface); box-shadow: var(--panel-shadow);
   height: var(--panel-height);
@@ -153,13 +189,8 @@ main { max-width: 1560px; margin: auto; padding: 16px 24px 15px; }
   main { padding: 10px 12px 15px; }
   .mast { width: calc(100% - 24px); min-height: 54px; gap: 8px; padding-inline: 12px; }
   .map-pane { min-height: 0; height: auto; }
-  .map-stage { height: clamp(165px, 48vw, 300px); }
+  .map-stage { height: clamp(275px, 76vw, 380px); }
   .map-label { font-size: 28px; }
-  .map-pin .map-label { transform: translateY(17px); }
-  .pin-hit { r: 58px; }
-  .pin-halo { r: 34px; }
-  .pin-dot { r: 26px; }
-  .pin-count { font-size: 29px; }
   .map-head { padding: 9px 11px 6px; }
   .map-tools { right: 8px; bottom: 7px; }
   .map-tools button { width: 29px; height: 29px; }

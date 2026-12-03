@@ -143,13 +143,15 @@ function reconcilePortalJobs(records, snapshots) {
   });
 }
 
-const [geo, majors, records, employers, css, js] = await Promise.all([
+const [geo, majors, records, employers, locations, css, js, mapJs] = await Promise.all([
   readJson(path.join(DATA_DIR, 'geo', '440300.json')),
   readJson(path.join(DATA_DIR, 'majors.json')),
   readJson(path.join(DATA_DIR, 'shenzhen-bme-internships.json')),
   readJson(path.join(DATA_DIR, 'shenzhen-bme-employers.json')),
+  readJson(path.join(DATA_DIR, 'shenzhen-employer-locations.json')),
   fs.readFile(path.join(PUBLIC_DIR, 'shenzhen-internships.css')),
   fs.readFile(path.join(PUBLIC_DIR, 'shenzhen-internships.js')),
+  fs.readFile(path.join(PUBLIC_DIR, 'employer-map.js')),
 ]);
 const tracks = majors.find((major) => major.id === 'bme')?.tracks;
 if (!tracks?.length) throw new Error('缺少生医工专业方向');
@@ -157,10 +159,11 @@ const bounds = geoBounds(geo);
 if (!bounds) throw new Error('缺少深圳行政区划');
 const [west, east, south, north] = bounds;
 const scale = Math.min((VIEW.w - 96) / (east - west), (VIEW.h - 90) / (north - south));
-const map = districtPaths(geo, (lng, lat) => [
+const toPx = (lng, lat) => [
   VIEW.w / 2 + (mx(lng) - (west + east) / 2) * scale,
   VIEW.h / 2 - (my(lat) - (south + north) / 2) * scale,
-]);
+];
+const map = districtPaths(geo, toPx);
 
 const sources = new Set([
   ...employers.map((employer) => employer.catalog).filter(Boolean),
@@ -183,8 +186,9 @@ const jobs = allJobs.flatMap((job) => {
 const assets = {
   bmeCss: 'shenzhen-internships.' + sha1(css) + '.css',
   bmeJs: 'shenzhen-internships.' + sha1(js) + '.js',
+  mapJs: 'employer-map.' + sha1(mapJs) + '.js',
 };
-const page = { jobs, tracks, employers, ...map, brandMark, esc, assets, view: VIEW };
+const page = { jobs, tracks, employers, locations, toPx, ...map, brandMark, esc, assets, view: VIEW };
 const home = shenzhenInternshipPage({ ...page, prefix: './' });
 const shared = shenzhenInternshipPage({ ...page, prefix: '../' });
 
@@ -204,5 +208,6 @@ await Promise.all([
   fs.writeFile(path.join(sharedDir, 'index.html'), shared),
   fs.writeFile(path.join(assetsDir, assets.bmeCss), css),
   fs.writeFile(path.join(assetsDir, assets.bmeJs), js),
+  fs.writeFile(path.join(assetsDir, assets.mapJs), mapJs),
 ]);
 console.log('构建完成：深圳生医工实习地图 → dist/');

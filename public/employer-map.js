@@ -1,0 +1,188 @@
+function setupEmployerMap(showJobs) {
+  const stage = document.querySelector('.map-stage');
+  const map = stage.querySelector('.district-map');
+  const tools = stage.querySelector('.map-tools');
+  const popover = stage.querySelector('.employer-popover');
+  const closeButton = popover.querySelector('.close-employer');
+  const info = popover.querySelector('.employer-info');
+  const markers = [...stage.querySelectorAll('.employer-marker')].map((element) => ({
+    element,
+    data: element.dataset,
+    button: element.querySelector('button'),
+    line: element.querySelector('.marker-line'),
+    template: element.querySelector('template'),
+  }));
+  const initial = map.viewBox.baseVal;
+  const bounds = { width: initial.width, height: initial.height };
+  let view = [0, 0, bounds.width, bounds.height];
+  let openMarker;
+  let selectedId = '';
+  let drag;
+
+  function layout() {
+    const transform = map.getScreenCTM();
+    if (!transform) return;
+    const frame = stage.getBoundingClientRect();
+    const labels = [];
+    for (const marker of markers) {
+      if (marker.element.hidden) continue;
+      const point = new DOMPoint(Number(marker.data.x), Number(marker.data.y)).matrixTransform(transform);
+      const x = point.x - frame.left;
+      const y = point.y - frame.top;
+      const inFrame = x >= 6 && y >= 6 && x <= frame.width - 6 && y <= frame.height - 6;
+      marker.element.style.visibility = inFrame ? '' : 'hidden';
+      if (!inFrame) continue;
+      marker.element.style.left = x + 'px';
+      marker.element.style.top = y + 'px';
+      labels.push({ marker, x, y, w: marker.button.offsetWidth, h: marker.button.offsetHeight });
+    }
+
+    const reserved = tools.getBoundingClientRect();
+    const occupied = labels.map(({ x, y }) => ({ left: x - 6, right: x + 6, top: y - 6, bottom: y + 6 }));
+    occupied.push({
+      left: reserved.left - frame.left - 4, right: reserved.right - frame.left + 4,
+      top: reserved.top - frame.top - 4, bottom: reserved.bottom - frame.top + 4,
+    });
+    const gap = 4;
+    for (const { marker, x, y, w, h } of labels) {
+      // Only the label moves to avoid overlap. The dot stays at the public reference point.
+      const candidates = [];
+      for (let row = 0; row <= 5; row++) {
+        const offset = row * (h + gap);
+        for (const dy of row ? [-offset, offset] : [0]) {
+          candidates.push({ x: x + 10, y: y + dy - h / 2 }, { x: x - w - 10, y: y + dy - h / 2 });
+        }
+      }
+      const fits = (candidate) =>
+        candidate.x >= 4 && candidate.x + w <= frame.width - 4 &&
+        candidate.y >= 4 && candidate.y + h <= frame.height - 4 &&
+        occupied.every((item) => candidate.x + w + gap <= item.left || candidate.x >= item.right + gap ||
+          candidate.y + h + gap <= item.top || candidate.y >= item.bottom + gap);
+      let box = candidates.find(fits);
+      if (!box) {
+        // At narrow widths, look for the nearest remaining space beyond the immediate columns.
+        let nearest = Infinity;
+        for (let left = 4; left + w <= frame.width - 4; left += 9) {
+          for (let top = 4; top + h <= frame.height - 4; top += 9) {
+            const distance = Math.hypot(left + w / 2 - x, top + h / 2 - y);
+            if (distance < nearest && fits({ x: left, y: top })) {
+              box = { x: left, y: top };
+              nearest = distance;
+            }
+          }
+        }
+      }
+      const left = box?.x ?? Math.max(4, Math.min(frame.width - w - 4, x + 10));
+      const top = box?.y ?? Math.max(4, Math.min(frame.height - h - 4, y - h / 2));
+      occupied.push({ left, top, right: left + w, bottom: top + h });
+      marker.button.style.transform = `translate(${left - x}px, ${top - y}px)`;
+      const dx = Math.min(left + w, Math.max(x, left)) - x;
+      const dy = Math.min(top + h, Math.max(y, top)) - y;
+      marker.line.style.width = Math.hypot(dx, dy) + 'px';
+      marker.line.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+    }
+  }
+
+  function refreshPopover() {
+    if (!openMarker) return;
+    const count = Number(openMarker.data.count);
+    const selected = openMarker.data.employer === selectedId;
+    info.querySelector('.employer-jobs').textContent = count ? '当前筛选下有 ' + count + ' 条岗位' : '当前筛选下暂无岗位';
+    const button = info.querySelector('[data-show-employer-jobs]');
+    button.hidden = !count && !selected;
+    button.textContent = selected ? '查看所有机构岗位' : '看该机构岗位';
+  }
+
+  function close(restoreFocus = false) {
+    if (!openMarker) return;
+    openMarker.button.setAttribute('aria-expanded', 'false');
+    popover.hidden = true;
+    if (restoreFocus) openMarker.button.focus();
+    openMarker = undefined;
+  }
+
+  for (const marker of markers) {
+    marker.element.querySelector('.marker-dot').addEventListener('click', () => marker.button.click());
+    marker.button.addEventListener('click', () => {
+      const wasOpen = openMarker === marker;
+      close(wasOpen);
+      if (wasOpen) return;
+      openMarker = marker;
+      marker.button.setAttribute('aria-expanded', 'true');
+      info.replaceChildren(marker.template.content.cloneNode(true));
+      popover.hidden = false;
+      refreshPopover();
+      closeButton.focus({ preventScroll: true });
+      info.querySelector('[data-show-employer-jobs]').addEventListener('click', () => {
+        showJobs(marker.data.employer, marker.data.name);
+      });
+    });
+  }
+  closeButton.addEventListener('click', () => close(true));
+  stage.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openMarker) {
+      event.preventDefault();
+      close(true);
+    }
+  });
+  function setView(x, y, width, height) {
+    view = [
+      Math.max(0, Math.min(bounds.width - width, x)),
+      Math.max(0, Math.min(bounds.height - height, y)),
+      width, height,
+    ];
+    map.setAttribute('viewBox', view.join(' '));
+    map.toggleAttribute('data-pannable', width < bounds.width);
+    tools.querySelector('[data-zoom="in"]').disabled = width <= bounds.width / 5;
+    tools.querySelector('[data-zoom="out"]').disabled = width >= bounds.width;
+    layout();
+  }
+  for (const button of tools.querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      const direction = button.dataset.zoom;
+      if (direction === 'reset') {
+        setView(0, 0, bounds.width, bounds.height);
+        return;
+      }
+      const [x, y, width, height] = view;
+      const factor = Math.max(bounds.width / (5 * width), Math.min(bounds.width / width, direction === 'in' ? 0.72 : 1 / 0.72));
+      const centerX = openMarker ? Number(openMarker.data.x) : x + width / 2;
+      const centerY = openMarker ? Number(openMarker.data.y) : y + height / 2;
+      setView(centerX - width * factor / 2, centerY - height * factor / 2, width * factor, height * factor);
+    });
+  }
+  map.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    close();
+    if (view[2] === bounds.width) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, view };
+    map.setPointerCapture(event.pointerId);
+  });
+  map.addEventListener('pointermove', (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const scale = map.getScreenCTM().a;
+    const [x, y, width, height] = drag.view;
+    setView(x - (event.clientX - drag.x) / scale, y - (event.clientY - drag.y) / scale, width, height);
+  });
+  map.addEventListener('lostpointercapture', () => { drag = undefined; });
+  new ResizeObserver(layout).observe(stage);
+  tools.hidden = false;
+  stage.parentElement.querySelector('.map-key').hidden = false;
+  setView(...view);
+
+  return ({ counts, district, companyType, selected, restrictJobs, matchesQuery }) => {
+    selectedId = selected;
+    for (const marker of markers) {
+      const { data, element, button } = marker;
+      const count = counts.get(data.employer) || 0;
+      const relevant = (!district || district === data.district) && (!companyType || companyType === data.companyType);
+      element.hidden = !relevant || (!count && (restrictJobs || !matchesQuery(data)));
+      data.count = count;
+      element.classList.toggle('employer-selected', selected === data.employer);
+      button.setAttribute('aria-label', data.name + (count ? '，' + count + ' 条匹配岗位' : '，暂无匹配岗位'));
+    }
+    if (openMarker?.element.hidden) close();
+    refreshPopover();
+    layout();
+  };
+}
