@@ -60,6 +60,9 @@ main { max-width: 1560px; margin: auto; padding: 16px 24px 15px; }
   background: radial-gradient(ellipse at center, var(--map-bg) 48%, #eef0e9);
 }
 .district-map { display: block; width: 100%; height: 100%; min-height: 0; user-select: none; }
+.amap-basemap { position: absolute; inset: 0; isolation: isolate; opacity: 0; pointer-events: none; }
+.map-stage[data-basemap="amap"] .amap-basemap { opacity: 1; pointer-events: auto; }
+.map-stage[data-basemap="amap"] .map-tools { bottom: 31px; }
 .district-map[data-pannable] { cursor: grab; touch-action: none; }
 .district-map[data-pannable]:active { cursor: grabbing; }
 .district { fill: var(--land); stroke: var(--land-line); stroke-width: 1.15; }
@@ -68,7 +71,7 @@ main { max-width: 1560px; margin: auto; padding: 16px 24px 15px; }
 .map-tools button { width: 34px; height: 34px; border-radius: 8px; color: var(--ink); border: 1px solid var(--line); background: var(--surface); }
 .map-tools button:hover:not(:disabled) { background: var(--accent-soft); }
 .map-tools button:disabled { opacity: .45; cursor: default; }
-.employer-markers { position: absolute; inset: 0; pointer-events: none; }
+.employer-markers { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .employer-marker { position: absolute; color: var(--accent-hover); }
 .employer-marker[data-count="0"] { color: var(--muted); }
 .marker-dot {
@@ -194,6 +197,7 @@ main { max-width: 1560px; margin: auto; padding: 16px 24px 15px; }
   .map-head { padding: 9px 11px 6px; }
   .map-tools { right: 8px; bottom: 7px; }
   .map-tools button { width: 29px; height: 29px; }
+  .map-stage[data-basemap="amap"] .employer-popover { right: 45px; width: min(315px, calc(100% - 53px)); }
   .search-pane { display: block; height: auto; }
   .role-list { overflow: visible; }
 }

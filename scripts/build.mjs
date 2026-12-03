@@ -188,7 +188,15 @@ const assets = {
   bmeJs: 'shenzhen-internships.' + sha1(js) + '.js',
   mapJs: 'employer-map.' + sha1(mapJs) + '.js',
 };
-const page = { jobs, tracks, employers, locations, toPx, ...map, brandMark, esc, assets, view: VIEW };
+const amapKey = process.env.JOBMAP_AMAP_KEY?.trim();
+const serviceHost = process.env.JOBMAP_AMAP_SERVICE_HOST?.trim().replace(/\/$/, '');
+const proxyUrl = serviceHost && URL.canParse(serviceHost) ? new URL(serviceHost) : null;
+const amap = /^[a-z0-9]{32}$/i.test(amapKey || '') && proxyUrl?.protocol === 'https:' &&
+  !proxyUrl.username && !proxyUrl.password && !proxyUrl.search && !proxyUrl.hash &&
+  proxyUrl.pathname.endsWith('/_AMapService') ? { key: amapKey, serviceHost: proxyUrl.href } : null;
+if ((amapKey || serviceHost) && !amap) console.warn('高德配置不完整或格式无效，使用备用底图。');
+
+const page = { jobs, tracks, employers, locations, toPx, ...map, brandMark, esc, assets, view: VIEW, amap };
 const home = shenzhenInternshipPage({ ...page, prefix: './' });
 const shared = shenzhenInternshipPage({ ...page, prefix: '../' });
 

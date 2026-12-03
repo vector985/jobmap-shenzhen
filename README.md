@@ -44,3 +44,13 @@ npm run dev
 | 桌面 | 手机 |
 | --- | --- |
 | ![深圳生医工桌面](docs/shots/v11-bme-desktop.png) | ![深圳生医工手机](docs/shots/v11-bme-mobile.png) |
+
+## 高德底图
+
+GitHub Pages 使用高德 JS API 2.0 的标准道路底图。机构点位使用原有的 GCJ-02 坐标，随地图平移、缩放。缺少配置、SDK 加载失败或地图初始化超时的访问会使用静态底图。
+
+1. 在高德控制台给 Web 端 JS API Key 添加 `vector985.github.io` 域名白名单。
+2. 在 Cloudflare Workers 创建 Worker，使用 [代理代码](deploy/amap-worker.mjs) 替换默认脚本。给 Worker 设置 `AMAP_WEB_KEY` 变量和 `AMAP_SECURITY_CODE` 类型为 Secret。代理只接收当前 Pages 域名对应的地图请求。也可以使用同等功能的 HTTPS 高德安全代理。
+3. 在 [GitHub 仓库的 Actions 变量](https://github.com/vector985/jobmap-shenzhen/settings/variables/actions) 添加 `JOBMAP_AMAP_KEY` 和 `JOBMAP_AMAP_SERVICE_HOST`。后者形如 `https://<worker>.<account>.workers.dev/_AMapService`。再次运行发布工作流。网页只接收 Web 端 Key 和代理地址，安全密钥保存在代理端。
+
+[高德安全代理文档](https://lbs.amap.com/api/javascript-api-v2/guide/abc/jscode) · [Cloudflare Workers 密钥配置](https://developers.cloudflare.com/workers/configuration/secrets/)

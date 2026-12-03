@@ -16,7 +16,7 @@ const companyTypes = {
   university: '高校',
 };
 
-export function shenzhenInternshipPage({ jobs, tracks, employers, locations, toPx, paths, labels, brandMark, esc, assets, view, prefix }) {
+export function shenzhenInternshipPage({ jobs, tracks, employers, locations, toPx, paths, labels, brandMark, esc, assets, view, prefix, amap }) {
   const trackNames = new Map(tracks.map((track) => [track.id, track.name]));
   const knownDistricts = new Set(labels.map((label) => label.name));
   const ids = new Set();
@@ -75,7 +75,7 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, locations, toP
     const { district, point, address, place, focus, source, label } = locations[id];
     const [x, y] = toPx(...point);
     const amap = 'https://uri.amap.com/search?' + new URLSearchParams({ keyword: place, city: '深圳', src: 'jobmap-shenzhen', callnative: '0' });
-    return `<div class="employer-marker" data-employer="${esc(id)}" data-name="${esc(name)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-district="${esc(district)}" data-search="${esc([name, ...aliases, place].join(' '))}" data-company-type="${type}" hidden>
+    return `<div class="employer-marker" data-employer="${esc(id)}" data-name="${esc(name)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-lng="${point[0]}" data-lat="${point[1]}" data-district="${esc(district)}" data-search="${esc([name, ...aliases, place].join(' '))}" data-company-type="${type}" hidden>
       <i class="marker-dot" aria-hidden="true"></i><i class="marker-line" aria-hidden="true"></i>
       <button type="button" aria-controls="employer-popover" aria-expanded="false">${esc(label || name)}</button>
       <template>
@@ -150,6 +150,7 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, locations, toP
     <div class="map-pane">
       <div class="map-head"><h2>机构地图</h2><div class="district-chips" role="group" aria-label="快捷选择工作区" hidden>${quickDistricts}</div></div>
       <div class="map-stage">
+        ${amap ? `<div id="amap-basemap" class="amap-basemap" role="region" aria-label="高德地图" aria-hidden="true" data-key="${esc(amap.key)}" data-service-host="${esc(amap.serviceHost)}"></div>` : ''}
         <svg class="district-map" viewBox="0 0 ${view.w} ${view.h}" role="img" aria-label="深圳行政区底图">
           <g class="district-outline">${paths}</g><g>${mapLabels}</g>
         </svg>

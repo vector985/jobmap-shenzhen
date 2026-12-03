@@ -1,0 +1,5 @@
+{
+  "name": "jobmap-amap-proxy",
+  "main": "amap-worker.mjs",
+  "compatibility_date": "2026-06-01"
+}

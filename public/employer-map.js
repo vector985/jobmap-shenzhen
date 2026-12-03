@@ -1,6 +1,50 @@
+function loadAmapBasemap(container) {
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    let map;
+    let settled = false;
+    const timer = setTimeout(() => finish(false), 12000);
+
+    function finish(ready) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      script.remove();
+      delete window.jobmapAmapReady;
+      if (!ready) {
+        map?.destroy();
+        container.remove();
+      }
+      resolve(ready ? map : null);
+    }
+
+    window._AMapSecurityConfig = { serviceHost: container.dataset.serviceHost };
+    window.jobmapAmapReady = () => {
+      if (settled) return;
+      try {
+        map = new window.AMap.Map(container.id, {
+          viewMode: '2D',
+          mapStyle: 'amap://styles/normal',
+          center: [114.08, 22.64],
+          zoom: 10,
+          zooms: [9, 19],
+          showIndoorMap: false,
+        });
+        map.on('complete', () => finish(true));
+      } catch {
+        finish(false);
+      }
+    };
+    script.src = 'https://webapi.amap.com/maps?' + new URLSearchParams({ v: '2.0', key: container.dataset.key, callback: 'jobmapAmapReady' });
+    script.onerror = () => finish(false);
+    document.head.append(script);
+  });
+}
+
 function setupEmployerMap(showJobs) {
   const stage = document.querySelector('.map-stage');
   const map = stage.querySelector('.district-map');
+  const amapContainer = stage.querySelector('#amap-basemap');
   const tools = stage.querySelector('.map-tools');
   const popover = stage.querySelector('.employer-popover');
   const closeButton = popover.querySelector('.close-employer');
@@ -8,6 +52,7 @@ function setupEmployerMap(showJobs) {
   const markers = [...stage.querySelectorAll('.employer-marker')].map((element) => ({
     element,
     data: element.dataset,
+    coordinate: [Number(element.dataset.lng), Number(element.dataset.lat)],
     button: element.querySelector('button'),
     line: element.querySelector('.marker-line'),
     template: element.querySelector('template'),
@@ -18,18 +63,26 @@ function setupEmployerMap(showJobs) {
   let openMarker;
   let selectedId = '';
   let drag;
+  let amap;
+  let layoutFrame;
+
+  function scheduleLayout() {
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(layout);
+  }
 
   function layout() {
-    const transform = map.getScreenCTM();
-    if (!transform) return;
+    const transform = amap ? null : map.getScreenCTM();
+    if (!amap && !transform) return;
     const frame = stage.getBoundingClientRect();
     const labels = [];
     for (const marker of markers) {
       if (marker.element.hidden) continue;
-      const point = new DOMPoint(Number(marker.data.x), Number(marker.data.y)).matrixTransform(transform);
-      const x = point.x - frame.left;
-      const y = point.y - frame.top;
-      const inFrame = x >= 6 && y >= 6 && x <= frame.width - 6 && y <= frame.height - 6;
+      const point = amap ? amap.lngLatToContainer(marker.coordinate)
+        : new DOMPoint(Number(marker.data.x), Number(marker.data.y)).matrixTransform(transform);
+      const x = amap ? point.getX() : point.x - frame.left;
+      const y = amap ? point.getY() : point.y - frame.top;
+      const inFrame = x >= 6 && y >= 6 && x <= frame.width - 6 && y <= frame.height - (amap ? 26 : 6);
       marker.element.style.visibility = inFrame ? '' : 'hidden';
       if (!inFrame) continue;
       marker.element.style.left = x + 'px';
@@ -43,6 +96,7 @@ function setupEmployerMap(showJobs) {
       left: reserved.left - frame.left - 4, right: reserved.right - frame.left + 4,
       top: reserved.top - frame.top - 4, bottom: reserved.bottom - frame.top + 4,
     });
+    if (amap) occupied.push({ left: 0, right: frame.width, top: frame.height - 24, bottom: frame.height });
     const gap = 4;
     for (const { marker, x, y, w, h } of labels) {
       // Only the label moves to avoid overlap. The dot stays at the public reference point.
@@ -140,6 +194,17 @@ function setupEmployerMap(showJobs) {
   for (const button of tools.querySelectorAll('button')) {
     button.addEventListener('click', () => {
       const direction = button.dataset.zoom;
+      if (amap) {
+        if (direction === 'reset') {
+          resetAmapView();
+          return;
+        }
+        const [min, max] = amap.getZooms();
+        const zoom = Math.min(max, Math.max(min, amap.getZoom() + (direction === 'in' ? 1 : -1)));
+        if (openMarker) amap.setZoomAndCenter(zoom, openMarker.coordinate);
+        else amap.setZoom(zoom);
+        return;
+      }
       if (direction === 'reset') {
         setView(0, 0, bounds.width, bounds.height);
         return;
@@ -165,10 +230,38 @@ function setupEmployerMap(showJobs) {
     setView(x - (event.clientX - drag.x) / scale, y - (event.clientY - drag.y) / scale, width, height);
   });
   map.addEventListener('lostpointercapture', () => { drag = undefined; });
-  new ResizeObserver(layout).observe(stage);
+  new ResizeObserver(scheduleLayout).observe(stage);
   tools.hidden = false;
   stage.parentElement.querySelector('.map-key').hidden = false;
   setView(...view);
+
+  function resetAmapView() {
+    amap.setBounds(new window.AMap.Bounds([113.87, 22.46], [114.44, 22.81]));
+  }
+
+  function updateAmapButtons() {
+    const [min, max] = amap.getZooms();
+    tools.querySelector('[data-zoom="in"]').disabled = amap.getZoom() >= max;
+    tools.querySelector('[data-zoom="out"]').disabled = amap.getZoom() <= min;
+  }
+
+  if (amapContainer) {
+    loadAmapBasemap(amapContainer).then((provider) => {
+      if (!provider) return;
+      amap = provider;
+      stage.dataset.basemap = 'amap';
+      map.setAttribute('hidden', '');
+      amapContainer.removeAttribute('aria-hidden');
+      amap.on('click', () => close());
+      for (const event of ['mapmove', 'moveend', 'zoomchange', 'zoomend', 'resize']) {
+        amap.on(event, scheduleLayout);
+      }
+      amap.on('zoomchange', updateAmapButtons);
+      resetAmapView();
+      updateAmapButtons();
+      scheduleLayout();
+    });
+  }
 
   return ({ counts, district, companyType, selected, restrictJobs, matchesQuery }) => {
     selectedId = selected;

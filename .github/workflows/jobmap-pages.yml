@@ -32,6 +32,8 @@ jobs:
       - run: npx --no-install playwright-core install --with-deps chromium
       - name: Refresh recruitment data and build
         env:
+          JOBMAP_AMAP_KEY: ${{ vars.JOBMAP_AMAP_KEY }}
+          JOBMAP_AMAP_SERVICE_HOST: ${{ vars.JOBMAP_AMAP_SERVICE_HOST }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
