@@ -24,9 +24,11 @@ function loadAmapBasemap(container) {
       try {
         map = new window.AMap.Map(container.id, {
           viewMode: '2D',
-          mapStyle: 'amap://styles/normal',
+          mapStyle: 'amap://styles/whitesmoke',
           center: [114.08, 22.64],
-          zoom: 10,
+          zoom: 11,
+          features: ['bg', 'road'],
+          resizeEnable: true,
           zooms: [9, 19],
           showIndoorMap: false,
         });
@@ -61,7 +63,7 @@ function setupEmployerMap(showJobs) {
   const bounds = { width: initial.width, height: initial.height };
   let view = [0, 0, bounds.width, bounds.height];
   let openMarker;
-  let selectedId = '';
+  let previousSet;
   let drag;
   let amap;
   let layoutFrame;
@@ -76,13 +78,15 @@ function setupEmployerMap(showJobs) {
     if (!amap && !transform) return;
     const frame = stage.getBoundingClientRect();
     const labels = [];
+    const boundary = mapRect();
+    const pad = 4;
     for (const marker of markers) {
       if (marker.element.hidden) continue;
       const point = amap ? amap.lngLatToContainer(marker.coordinate)
         : new DOMPoint(Number(marker.data.x), Number(marker.data.y)).matrixTransform(transform);
       const x = amap ? point.getX() : point.x - frame.left;
       const y = amap ? point.getY() : point.y - frame.top;
-      const inFrame = x >= 6 && y >= 6 && x <= frame.width - 6 && y <= frame.height - (amap ? 26 : 6);
+      const inFrame = x >= boundary.left && y >= boundary.top && x <= boundary.right && y <= boundary.bottom;
       marker.element.style.visibility = inFrame ? '' : 'hidden';
       if (!inFrame) continue;
       marker.element.style.left = x + 'px';
@@ -90,12 +94,14 @@ function setupEmployerMap(showJobs) {
       labels.push({ marker, x, y, w: marker.button.offsetWidth, h: marker.button.offsetHeight });
     }
 
+    labels.sort((a, b) => Number(b.marker === openMarker) - Number(a.marker === openMarker));
     const reserved = tools.getBoundingClientRect();
     const occupied = labels.map(({ x, y }) => ({ left: x - 6, right: x + 6, top: y - 6, bottom: y + 6 }));
     occupied.push({
       left: reserved.left - frame.left - 4, right: reserved.right - frame.left + 4,
       top: reserved.top - frame.top - 4, bottom: reserved.bottom - frame.top + 4,
     });
+    if (!popover.hidden) occupied.push(popover.getBoundingClientRect());
     if (amap) occupied.push({ left: 0, right: frame.width, top: frame.height - 24, bottom: frame.height });
     const gap = 4;
     for (const { marker, x, y, w, h } of labels) {
@@ -108,16 +114,16 @@ function setupEmployerMap(showJobs) {
         }
       }
       const fits = (candidate) =>
-        candidate.x >= 4 && candidate.x + w <= frame.width - 4 &&
-        candidate.y >= 4 && candidate.y + h <= frame.height - 4 &&
+        candidate.x >= boundary.left + pad && candidate.x + w <= boundary.right - pad &&
+        candidate.y >= boundary.top && candidate.y + h <= boundary.bottom &&
         occupied.every((item) => candidate.x + w + gap <= item.left || candidate.x >= item.right + gap ||
           candidate.y + h + gap <= item.top || candidate.y >= item.bottom + gap);
       let box = candidates.find(fits);
       if (!box) {
         // At narrow widths, look for the nearest remaining space beyond the immediate columns.
         let nearest = Infinity;
-        for (let left = 4; left + w <= frame.width - 4; left += 9) {
-          for (let top = 4; top + h <= frame.height - 4; top += 9) {
+        for (let left = boundary.left; left + w <= boundary.right; left += 9) {
+          for (let top = boundary.top; top + h <= boundary.bottom; top += 9) {
             const distance = Math.hypot(left + w / 2 - x, top + h / 2 - y);
             if (distance < nearest && fits({ x: left, y: top })) {
               box = { x: left, y: top };
@@ -137,47 +143,90 @@ function setupEmployerMap(showJobs) {
     }
   }
 
-  function refreshPopover() {
-    if (!openMarker) return;
-    const count = Number(openMarker.data.count);
-    const selected = openMarker.data.employer === selectedId;
-    info.querySelector('.employer-jobs').textContent = count ? '当前筛选下有 ' + count + ' 条岗位' : '当前筛选下暂无岗位';
-    const button = info.querySelector('[data-show-employer-jobs]');
-    button.hidden = !count && !selected;
-    button.textContent = selected ? '查看所有机构岗位' : '看该机构岗位';
+  // Keep the geographic centre in the visible area between the floating panels.
+  function mapRect(focus = false) {
+    const compact = matchMedia('(max-width: 760px)').matches;
+    const left = compact ? 4 : document.querySelector('.search-pane').getBoundingClientRect().right + 6;
+    const right = stage.clientWidth - (focus && !compact ? popover.offsetWidth + 22 : 6);
+    const bottom = stage.clientHeight - (compact ? 64 + (focus ? popover.offsetHeight + 8 : 0) : 36);
+    return { left, right, top: 64, bottom };
   }
 
-  function close(restoreFocus = false) {
+  function fit(list, focus = false, requestedZoom) {
+    if (!amap || !list.length) return;
+    const { left, right, top, bottom } = mapRect(focus);
+    const xs = list.map(m => m.coordinate[0]);
+    const ys = list.map(m => m.coordinate[1]);
+    const west = Math.min(...xs), east = Math.max(...xs), north = Math.max(...ys), south = Math.min(...ys);
+    const lat = (north + south) / 2;
+    const cos = Math.cos(lat * Math.PI / 180);
+    const scale = Math.min(Math.max(130, right - left - 160) / Math.max(.001, east - west),
+      Math.max(90, bottom - top - 90) * cos / Math.max(.001, north - south));
+    const zoom = requestedZoom ?? Math.max(9, Math.min(13, Math.floor(Math.log2(scale * 360 / 256))));
+    const degreesPerPixel = 360 / (256 * 2 ** zoom);
+    amap.setZoomAndCenter(zoom, [
+      (west + east) / 2 - (left + right - stage.clientWidth) / 2 * degreesPerPixel,
+      lat + (top + bottom - stage.clientHeight) / 2 * degreesPerPixel * cos,
+    ], true);
+    scheduleLayout();
+  }
+
+  function close() {
     if (!openMarker) return;
     openMarker.button.setAttribute('aria-expanded', 'false');
     popover.hidden = true;
-    if (restoreFocus) openMarker.button.focus();
     openMarker = undefined;
+    scheduleLayout();
+  }
+
+  function deselect(restoreFocus = false) {
+    if (!openMarker) return;
+    const marker = openMarker;
+    showJobs('');
+    if (restoreFocus) marker.button.focus({ preventScroll: true });
+  }
+
+  function open(marker) {
+    close();
+    openMarker = marker;
+    marker.button.setAttribute('aria-expanded', 'true');
+    info.replaceChildren(marker.template.content.cloneNode(true));
+    const nearby = info.querySelector('.nearby');
+    const distance = other => Math.hypot((marker.coordinate[0] - other.coordinate[0]) * 102.7,
+      (marker.coordinate[1] - other.coordinate[1]) * 111.2);
+    const others = markers.filter(other => !other.element.hidden && other !== marker && distance(other) < 4)
+      .sort((a, b) => distance(a) - distance(b)).slice(0, 3);
+    nearby.hidden = !others.length;
+    for (const other of others) {
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.append(other.button.querySelector('.logo').cloneNode(true), other.data.name + ' · ' + distance(other).toFixed(1) + ' km');
+      link.onclick = () => showJobs(other.data.employer);
+      nearby.querySelector('div').append(link);
+    }
+    popover.hidden = false;
+    info.querySelector('[data-locate]').onclick = () => {
+      if (amap) fit([marker], true, 16);
+      else setView(Number(marker.data.x) - bounds.width / 6, Number(marker.data.y) - bounds.height / 6, bounds.width / 3, bounds.height / 3);
+    };
+    info.querySelector('[data-show-employer-jobs]').onclick = () => {
+      document.querySelector('.workspace').classList.remove('mobile-map');
+      document.querySelector('#results-title').focus({ preventScroll: true });
+      document.querySelector('.role-list').scrollTop = 0;
+    };
   }
 
   for (const marker of markers) {
     marker.element.querySelector('.marker-dot').addEventListener('click', () => marker.button.click());
     marker.button.addEventListener('click', () => {
-      const wasOpen = openMarker === marker;
-      close(wasOpen);
-      if (wasOpen) return;
-      openMarker = marker;
-      marker.button.setAttribute('aria-expanded', 'true');
-      info.replaceChildren(marker.template.content.cloneNode(true));
-      popover.hidden = false;
-      refreshPopover();
+      if (openMarker === marker) return deselect(true);
+      showJobs(marker.data.employer);
       closeButton.focus({ preventScroll: true });
-      info.querySelector('[data-show-employer-jobs]').addEventListener('click', () => {
-        showJobs(marker.data.employer, marker.data.name);
-      });
     });
   }
-  closeButton.addEventListener('click', () => close(true));
-  stage.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && openMarker) {
-      event.preventDefault();
-      close(true);
-    }
+  closeButton.addEventListener('click', () => deselect(true));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openMarker && !event.defaultPrevented && !document.querySelector('dialog[open]')) deselect(true);
   });
   function setView(x, y, width, height) {
     view = [
@@ -201,7 +250,7 @@ function setupEmployerMap(showJobs) {
         }
         const [min, max] = amap.getZooms();
         const zoom = Math.min(max, Math.max(min, amap.getZoom() + (direction === 'in' ? 1 : -1)));
-        if (openMarker) amap.setZoomAndCenter(zoom, openMarker.coordinate);
+        if (openMarker) fit([openMarker], true, zoom);
         else amap.setZoom(zoom);
         return;
       }
@@ -218,7 +267,6 @@ function setupEmployerMap(showJobs) {
   }
   map.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
-    close();
     if (view[2] === bounds.width) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, view };
     map.setPointerCapture(event.pointerId);
@@ -230,13 +278,23 @@ function setupEmployerMap(showJobs) {
     setView(x - (event.clientX - drag.x) / scale, y - (event.clientY - drag.y) / scale, width, height);
   });
   map.addEventListener('lostpointercapture', () => { drag = undefined; });
-  new ResizeObserver(scheduleLayout).observe(stage);
+  new ResizeObserver(() => {
+    if (amap) resetAmapView();
+    scheduleLayout();
+  }).observe(stage);
   tools.hidden = false;
+  new ResizeObserver(() => {
+    if (amap && openMarker && popover.offsetHeight && matchMedia('(max-width: 760px)').matches) fit([openMarker], true);
+    scheduleLayout();
+  }).observe(popover);
   stage.parentElement.querySelector('.map-key').hidden = false;
   setView(...view);
 
   function resetAmapView() {
-    amap.setBounds(new window.AMap.Bounds([113.87, 22.46], [114.44, 22.81]));
+    const visible = markers.filter(m => !m.element.hidden);
+    if (openMarker) fit([openMarker], true);
+    else fit(visible.length ? visible : markers);
+    updateAmapButtons();
   }
 
   function updateAmapButtons() {
@@ -245,14 +303,14 @@ function setupEmployerMap(showJobs) {
     tools.querySelector('[data-zoom="out"]').disabled = amap.getZoom() <= min;
   }
 
-  if (amapContainer) {
+  if (amapContainer && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
     loadAmapBasemap(amapContainer).then((provider) => {
       if (!provider) return;
       amap = provider;
       stage.dataset.basemap = 'amap';
       map.setAttribute('hidden', '');
       amapContainer.removeAttribute('aria-hidden');
-      amap.on('click', () => close());
+      amap.on('click', () => deselect());
       for (const event of ['mapmove', 'moveend', 'zoomchange', 'zoomend', 'resize']) {
         amap.on(event, scheduleLayout);
       }
@@ -263,19 +321,32 @@ function setupEmployerMap(showJobs) {
     });
   }
 
-  return ({ counts, district, companyType, selected, restrictJobs, matchesQuery }) => {
-    selectedId = selected;
+  return ({ counts, selected }) => {
+    let active;
+    const visible = [];
     for (const marker of markers) {
       const { data, element, button } = marker;
-      const count = counts.get(data.employer) || 0;
-      const relevant = (!district || district === data.district) && (!companyType || companyType === data.companyType);
-      element.hidden = !relevant || (!count && (restrictJobs || !matchesQuery(data)));
+      const count = counts.get(data.employer);
+      element.hidden = count === undefined;
+      if (element.hidden) continue;
+      visible.push(data.employer);
       data.count = count;
+      if (selected === data.employer) active = marker;
       element.classList.toggle('employer-selected', selected === data.employer);
       button.setAttribute('aria-label', data.name + (count ? '，' + count + ' 条匹配岗位' : '，暂无匹配岗位'));
     }
-    if (openMarker?.element.hidden) close();
-    refreshPopover();
-    layout();
+    const key = visible.join('/') + ':' + selected;
+    if (active !== openMarker || key !== previousSet) {
+      if (active) open(active);
+      else close();
+    }
+    if (active) info.querySelector('.employer-jobs span').textContent = active.data.count + ' 条匹配岗位';
+    if (key !== previousSet) {
+      previousSet = key;
+      if (amap) resetAmapView();
+      else setView(0, 0, bounds.width, bounds.height);
+    }
+    stage.parentElement.querySelector('.map-key').textContent = '筛选结果 · ' + visible.length + ' 家已定位';
+    scheduleLayout();
   };
 }

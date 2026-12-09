@@ -11,7 +11,7 @@ const districtButtons = [...districtChips.querySelectorAll('button')];
 const cards = [...document.querySelectorAll('.role-card')];
 const directory = document.querySelector('.employer-directory');
 const employers = [...directory.querySelectorAll('.employer-item')];
-const employerCount = directory.querySelector('.employer-count');
+
 const results = document.querySelector('#results-title');
 const list = document.querySelector('.role-list');
 const roleResults = list.querySelector('.role-results');
@@ -20,128 +20,153 @@ const empty = document.querySelector('.empty');
 const reset = document.querySelector('.reset');
 const dialog = document.querySelector('.role-detail');
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
-const mappedEmployers = new Map([...document.querySelectorAll('.employer-marker')].map(({ dataset }) => [dataset.employer, dataset.name]));
 
-let previousQuery = '';
+const workspace = document.querySelector('.workspace');
+const menu = document.querySelector('.personal');
+const savedMenu = menu.querySelector('[data-saved]');
+const views = [...form.querySelectorAll('[data-view]')];
+const back = document.querySelector('.back');
+const companyHead = document.querySelector('.result-company');
+const companyIndex = new Map(employers.map(item => [item.dataset.employer, item]));
+const resume = document.querySelector('.resume');
+const storageKey = 'jobmap.saved.v1';
+let saved = new Set();
+try {
+  const ids = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  saved = new Set(cards.filter(card => ids.includes(card.id)).map(card => card.id));
+} catch { /* Private browsing may disable storage. */ }
+
+let view = 'jobs';
 let selectedEmployer = '';
-const updateMap = setupEmployerMap((id) => {
-  selectedEmployer = selectedEmployer === id ? '' : id;
-  render();
-  results.focus({ preventScroll: true });
-  results.scrollIntoView({ block: 'nearest' });
-});
+let skills = [];
+const updateMap = setupEmployerMap(selectCompany);
 
 function readUrl() {
   const params = new URLSearchParams(location.search);
-  for (const field of fields) {
-    field.value = params.get(field.name) || '';
+  for (const field of [...fields, sort]) {
+    field.value = params.get(field === sort ? 'sort' : field.name) || '';
     if (!field.value) field.value = '';
   }
-  sort.value = params.get('sort') || '';
-  if (!sort.value) sort.value = '';
   const employer = params.get('employer');
-  selectedEmployer = mappedEmployers.has(employer) ? employer : '';
+  selectedEmployer = companyIndex.has(employer) ? employer : '';
+  view = params.get('view') === 'companies' ? 'companies' : 'jobs';
+}
+
+function writeUrl() {
+  const url = new URL(location.href);
+  for (const name of ['source', 'scope']) url.searchParams.delete(name);
+  const params = { sort: sort.value, employer: selectedEmployer, view: view === 'companies' ? view : '' };
+  for (const field of fields) params[field.name] = field.value.trim();
+  for (const [key, value] of Object.entries(params)) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  if (url.href !== location.href) history.replaceState(null, '', url);
 }
 
 function orderResults() {
   const ordered = [...cards];
   if (sort.value === 'deadline') ordered.sort((a, b) => (a.dataset.deadline || '9999').localeCompare(b.dataset.deadline || '9999'));
-  if (sort.value === 'checked') ordered.sort((a, b) => b.dataset.checked.localeCompare(a.dataset.checked));
+  else if (sort.value === 'checked') ordered.sort((a, b) => b.dataset.checked.localeCompare(a.dataset.checked));
+  else if (skills.length) ordered.sort((a, b) => Number(b.dataset.score) - Number(a.dataset.score));
   roleResults.append(...ordered);
 }
 
 function render({ updateUrl = true, resetScroll = true } = {}) {
-  const query = q.value.normalize('NFKC').toLowerCase().trim();
-  const terms = query.split(/\s+/).filter(Boolean);
-  const matchesQuery = (data) => {
-    const text = data.search.normalize('NFKC').toLowerCase();
-    return terms.every((term) => text.includes(term));
-  };
+  const terms = normalize(q.value).split(/\s+/).filter(Boolean);
+  const matchesQuery = data => terms.every(term => normalize(data.search).includes(term));
   const date = today();
-  const counts = new Map();
-  const employerCounts = new Map();
   const degree = Number(level.value);
-  let totalBeforeDistrict = 0;
-  let total = 0;
+  const counts = new Map();
+  const eligible = new Set();
+  const restrict = Boolean(track.value || level.value || days.value || pay.value || skills.length || view === 'saved');
   for (const card of cards) {
     const data = card.dataset;
     const matchesEducation = !degree || data.exceptionLevel === level.value ||
       (data.level !== '' && Number(data.level) <= degree && (!data.maxLevel || degree <= Number(data.maxLevel)));
-    const eligible = (!data.deadline || data.deadline >= date) && matchesEducation &&
+    const match = (!data.deadline || data.deadline >= date) && matchesEducation &&
       (!track.value || data.track === track.value) &&
+      (!district.value || data.district === district.value) &&
       (!days.value || (data.days && Number(data.days) <= Number(days.value))) &&
       (!pay.value || data.pay !== undefined) &&
-      (!companyType.value || data.companyType === companyType.value) && matchesQuery(data);
-    if (eligible && (!selectedEmployer || selectedEmployer === data.employer)) {
-      totalBeforeDistrict++;
-      if (data.district) counts.set(data.district, (counts.get(data.district) || 0) + 1);
+      (!companyType.value || data.companyType === companyType.value) &&
+      (!skills.length || Number(data.score) > 0) && (view !== 'saved' || saved.has(card.id)) && matchesQuery(data);
+    if (match) {
+      eligible.add(card);
+      counts.set(data.employer, (counts.get(data.employer) || 0) + 1);
     }
-    const inDistrict = eligible && (!district.value || data.district === district.value);
-    if (inDistrict) employerCounts.set(data.employer, (employerCounts.get(data.employer) || 0) + 1);
-    card.hidden = !inDistrict || Boolean(selectedEmployer && selectedEmployer !== data.employer);
-    if (!card.hidden) total++;
   }
-  updateMap({
-    counts: employerCounts, district: district.value, companyType: companyType.value, selected: selectedEmployer,
-    restrictJobs: Boolean(track.value || level.value || days.value || pay.value), matchesQuery,
-  });
-  for (const button of districtButtons) {
-    const value = button.dataset.district;
-    const count = value ? counts.get(value) || 0 : totalBeforeDistrict;
-    const selected = value === district.value;
-    button.querySelector('span').textContent = count;
-    button.setAttribute('aria-pressed', String(selected));
+
+  // An office pin is a reference only. Never assign a district to a job without one.
+  for (const item of employers) {
+    const data = item.dataset;
+    if (!restrict && (item.querySelector('a') || data.district) && !counts.has(data.employer) && (!companyType.value || data.companyType === companyType.value) &&
+        (!district.value || data.district === district.value) && matchesQuery(data)) counts.set(data.employer, 0);
+    item.hidden = !counts.has(data.employer);
+    item.querySelector('.select-employer > span:last-child').textContent = (counts.get(data.employer) || 0) + ' 条岗位';
   }
-  let employerTotal = 0;
-  for (const employer of employers) {
-    employer.hidden = Boolean(companyType.value && employer.dataset.companyType !== companyType.value) || !matchesQuery(employer.dataset);
-    if (!employer.hidden) employerTotal++;
+  if (!counts.has(selectedEmployer)) selectedEmployer = '';
+  const company = companyIndex.get(selectedEmployer);
+  const showDirectory = !company && view === 'companies';
+  const total = company ? counts.get(selectedEmployer) : eligible.size;
+  for (const card of cards) card.hidden = !eligible.has(card) || Boolean(company && selectedEmployer !== card.dataset.employer);
+  for (const button of districtButtons) button.setAttribute('aria-pressed', String(district.value === button.dataset.district));
+  for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.view === view));
+  savedMenu.querySelector('span').textContent = saved.size;
+  directory.hidden = !showDirectory;
+  roleResults.hidden = showDirectory;
+  back.hidden = companyHead.hidden = !company;
+  workspace.classList.toggle('selected', Boolean(company));
+  if (company) companyHead.replaceChildren(company.querySelector('.logo').cloneNode(true), company.querySelector('b').cloneNode(true));
+  results.textContent = showDirectory ? counts.size + ' 家公司与机构' : total + (view === 'saved' ? ' 条收藏岗位' : ' 条公开岗位');
+  sort.hidden = showDirectory || Boolean(company) || total < 2;
+  sort.options[0].textContent = skills.length ? '匹配度优先' : '默认排序';
+  empty.hidden = showDirectory ? counts.size > 0 : total > 0;
+  empty.textContent = view === 'saved' && !saved.size ? '还没有收藏，点击岗位旁的书签即可收藏。' :
+    showDirectory ? '没有匹配的公司或机构。' : '没有匹配的岗位。';
+  if (!empty.hidden && company?.querySelector('a')) empty.append(' ', company.querySelector('a').cloneNode(true));
+  if (!empty.hidden && !company && !showDirectory && counts.size) {
+    const link = document.createElement('button');
+    link.textContent = '查看公司招聘入口';
+    link.onclick = () => switchView('companies');
+    empty.append(' ', link);
   }
-  directory.hidden = employerTotal === 0 || Boolean(selectedEmployer);
-  if (query !== previousQuery) directory.open = Boolean(query && employerTotal && total === 0);
-  previousQuery = query;
-  employerCount.textContent = employerTotal + ' 家';
-  const employerName = mappedEmployers.get(selectedEmployer);
-  results.textContent = total + ' 条实习记录' + (employerName ? ' · ' + employerName : '') + (district.value ? ' · ' + district.value : '');
-  empty.hidden = total > 0;
-  sort.hidden = total < 2;
-  reset.hidden = !selectedEmployer && !fields.some((field) => field.value);
-  const active = selectors.filter((field) => field.value).map((field) => ({
-    label: field.selectedOptions[0].textContent,
-    clear: () => { field.value = ''; },
+  updateMap({ counts, selected: selectedEmployer });
+  renderChips();
+  if (resetScroll) list.scrollTop = 0;
+  if (updateUrl) writeUrl();
+}
+
+function renderChips() {
+  const active = selectors.filter(field => field.value).map(field => ({
+    label: field.selectedOptions[0].textContent, clear: () => { field.value = ''; },
   }));
-  if (employerName) active.push({ label: employerName, clear: () => { selectedEmployer = ''; } });
-  appliedFilters.hidden = active.length === 0;
-  appliedFilters.replaceChildren(...active.map(({ label, clear }) => {
+  if (skills.length) active.push({ label: '简历匹配', clear: () => setSkills([]) });
+  appliedFilters.hidden = active.length === 0 && !q.value;
+  appliedFilters.querySelector('.chips').replaceChildren(...active.map(({ label, clear }) => {
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.className = 'applied-filter';
     chip.textContent = label;
+    chip.append(document.querySelector('#remove-icon').content.cloneNode(true));
     chip.setAttribute('aria-label', '移除筛选 ' + label);
-    chip.addEventListener('click', () => {
-      clear();
-      render();
-      (appliedFilters.querySelector('button') || filterToggle).focus();
-    });
+    chip.onclick = () => { clear(); render(); filterToggle.focus(); };
     return chip;
   }));
   filterCount.hidden = active.length === 0;
-  filterCount.textContent = active.length;
-  if (resetScroll) list.scrollTop = 0;
-  if (updateUrl) {
-    const url = new URL(location.href);
-    url.searchParams.delete('source');
-    url.searchParams.delete('scope');
-    if (sort.value) url.searchParams.set('sort', sort.value);
-    else url.searchParams.delete('sort');
-    if (selectedEmployer) url.searchParams.set('employer', selectedEmployer);
-    else url.searchParams.delete('employer');
-    for (const field of fields) {
-      if (field.value.trim()) url.searchParams.set(field.name, field.value.trim());
-      else url.searchParams.delete(field.name);
-    }
-    if (url.href !== location.href) history.replaceState(null, '', url);
-  }
+  filterCount.textContent = '· ' + active.length;
+}
+
+function selectCompany(id) {
+  selectedEmployer = id;
+  showFilters(false);
+  render();
+}
+
+function switchView(next) {
+  view = next;
+  menu.open = false;
+  workspace.classList.remove('mobile-map');
+  selectCompany('');
 }
 
 function showFilters(open) {
@@ -151,55 +176,119 @@ function showFilters(open) {
 
 showFilters(false);
 filterToggle.hidden = false;
-districtChips.hidden = false;
-filterToggle.addEventListener('click', () => showFilters(filterPanel.hidden));
-form.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || filterPanel.hidden || event.target === q) return;
+filterToggle.onclick = () => showFilters(filterPanel.hidden);
+document.addEventListener('click', event => {
+  if (!menu.contains(event.target)) menu.open = false;
+  if (!form.contains(event.target)) showFilters(false);
+});
+form.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || filterPanel.hidden) return;
   event.preventDefault();
   showFilters(false);
   filterToggle.focus();
 });
-
-form.addEventListener('submit', (event) => event.preventDefault());
-form.addEventListener('input', () => render());
-sort.addEventListener('change', () => {
-  orderResults();
-  render();
-});
-reset.addEventListener('click', () => {
+form.onsubmit = event => { event.preventDefault(); showFilters(false); };
+form.oninput = () => { selectedEmployer = ''; render(); };
+sort.onchange = () => { orderResults(); render(); };
+reset.onclick = () => {
   form.reset();
-  selectedEmployer = '';
-  directory.open = false;
-  render();
+  sort.value = '';
+  setSkills([]);
+  selectCompany('');
   q.focus();
-});
-
+};
+for (const button of views) button.onclick = () => switchView(button.dataset.view);
+savedMenu.onclick = () => switchView('saved');
 for (const button of districtButtons) {
-  button.addEventListener('click', () => {
+  button.onclick = () => {
     district.value = district.value === button.dataset.district ? '' : button.dataset.district;
-    render();
-  });
+    selectCompany('');
+  };
 }
+back.onclick = () => { selectCompany(''); results.focus(); };
+for (const item of employers) item.querySelector('button').onclick = () => selectCompany(item.dataset.employer);
+document.querySelector('.mobile-switch').onclick = () => {
+  showFilters(false);
+  workspace.classList.toggle('mobile-map');
+};
+
+function normalize(text) { return text.normalize('NFKC').toLowerCase().trim(); }
+
+const vocabulary = ('Python|C++|Java|JavaScript|TypeScript|React|Linux|SQL|MATLAB|R语言|CUDA|ROS|PyTorch|TensorFlow|OpenCV|FPGA|DSP|ARM|PCB|CAD|SolidWorks|嵌入式|硬件|电路|单片机|医学影像|医学图像|图像重建|图像处理|图像分割|信号处理|目标检测|计算机视觉|多模态|大模型|深度学习|机器学习|自然语言处理|强化学习|数据分析|统计学|生物信息|机器人|运动控制|传感器|光学|超声|磁共振|心电|脑电|临床|康复|体外诊断|医疗器械|法规|注册|质量管理|软件测试|前端|后端|算法').split('|');
+function mentions(text, skill) {
+  const word = normalize(skill);
+  return /^[a-z]+$/.test(word) ? new RegExp('(?:^|[^a-z])' + word + '(?![a-z])').test(text) : text.includes(word);
+}
+function setSkills(value) {
+  skills = value;
+  for (const card of cards) {
+    const text = normalize(card.dataset.search);
+    const matches = skills.filter(skill => mentions(text, skill));
+    card.dataset.score = matches.length;
+    const match = card.querySelector('.skill-match');
+    match.hidden = !matches.length;
+    match.textContent = '匹配 · ' + matches.join('、');
+  }
+  orderResults();
+}
+
+const resumeText = resume.querySelector('textarea');
+const message = resume.querySelector('[role=status]');
+for (const button of document.querySelectorAll('[data-resume]')) {
+  button.onclick = () => {
+    menu.open = false;
+    showFilters(false);
+    message.textContent = '仅在此页匹配，无需填写姓名和联系方式。';
+    resume.showModal();
+    resumeText.focus();
+  };
+}
+resume.onclose = () => { resumeText.value = ''; };
+resume.querySelector('.resume-form').onsubmit = event => {
+  event.preventDefault();
+  const text = normalize(resumeText.value);
+  const matches = vocabulary.filter(skill => mentions(text, skill));
+  if (!matches.length) {
+    message.textContent = '未识别到技能，请尝试加入 Python、医学影像或嵌入式等关键词。';
+    return;
+  }
+  sort.value = '';
+  setSkills(matches);
+  resume.close();
+  switchView('jobs');
+};
 
 for (const card of cards) {
   const button = card.querySelector('.open-role');
+  const company = card.querySelector('.role-org');
+  const save = card.querySelector('.save-role');
+  const paintSave = () => {
+    save.setAttribute('aria-pressed', String(saved.has(card.id)));
+    save.title = saved.has(card.id) ? '取消收藏' : '收藏岗位';
+    save.setAttribute('aria-label', save.title + ' · ' + button.textContent);
+  };
+  paintSave();
+  save.onclick = () => {
+    if (saved.has(card.id)) saved.delete(card.id);
+    else saved.add(card.id);
+    try { localStorage.setItem(storageKey, JSON.stringify([...saved])); } catch { /* Keep this session's set. */ }
+    paintSave();
+    render({ resetScroll: false });
+  };
+  company.onclick = () => selectCompany(card.dataset.employer);
   button.hidden = false;
   card.querySelector('.role-fallback').hidden = true;
-  button.addEventListener('click', () => {
+  button.onclick = () => {
     dialog.querySelector('#detail-title').textContent = button.textContent;
-    dialog.querySelector('.detail-org').textContent = card.querySelector('.role-org').textContent;
+    dialog.querySelector('.detail-org').textContent = companyIndex.get(card.dataset.employer).dataset.name;
     dialog.querySelector('.detail-content').replaceChildren(card.querySelector('template').content.cloneNode(true));
     dialog.showModal();
     dialog.scrollTop = 0;
-  });
+  };
 }
 
 readUrl();
 orderResults();
 render();
-addEventListener('popstate', () => {
-  readUrl();
-  orderResults();
-  render({ updateUrl: false });
-});
+addEventListener('popstate', () => { readUrl(); orderResults(); render({ updateUrl: false }); });
 addEventListener('pageshow', () => render({ updateUrl: false, resetScroll: false }));

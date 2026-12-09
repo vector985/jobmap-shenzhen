@@ -196,7 +196,15 @@ const amap = /^[a-z0-9]{32}$/i.test(amapKey || '') && proxyUrl?.protocol === 'ht
   proxyUrl.pathname.endsWith('/_AMapService') ? { key: amapKey, serviceHost: proxyUrl.href } : null;
 if ((amapKey || serviceHost) && !amap) console.warn('高德配置不完整或格式无效，使用备用底图。');
 
-const page = { jobs, tracks, employers, locations, toPx, ...map, brandMark, esc, assets, view: VIEW, amap };
+const logoDir = path.join(DATA_DIR, 'employer-logos');
+const logos = new Map((await fs.readdir(logoDir)).filter((file) => /\.(png|ico)$/.test(file)).map((file) => [file.split('.')[0], file]));
+const iconsDir = path.join(ROOT, 'node_modules', '@tabler', 'icons');
+const iconNames = ['x', 'search', 'adjustments-horizontal', 'arrow-up-right', 'arrow-left', 'chevron-down', 'plus', 'minus', 'rotate-2', 'bookmark', 'map-pin', 'map', 'list', 'train', 'user', 'current-location', 'building', 'file-search'];
+const icons = new Map(await Promise.all(iconNames.map(async (name) => {
+  const svg = await fs.readFile(path.join(iconsDir, 'icons', 'outline', name + '.svg'), 'utf8');
+  return [name, svg.trim().replace('<svg', '<svg aria-hidden="true"').replace(/\s+/g, ' ')];
+})));
+const page = { icons, logos, jobs, tracks, employers, locations, toPx, ...map, brandMark, esc, assets, view: VIEW, amap };
 const home = shenzhenInternshipPage({ ...page, prefix: './' });
 const shared = shenzhenInternshipPage({ ...page, prefix: '../' });
 
@@ -212,6 +220,8 @@ const assetsDir = path.join(DIST, 'assets');
 const sharedDir = path.join(DIST, 'shenzhen-bme');
 await Promise.all([fs.mkdir(assetsDir, { recursive: true }), fs.mkdir(sharedDir, { recursive: true })]);
 await Promise.all([
+  fs.copyFile(path.join(iconsDir, 'LICENSE'), path.join(assetsDir, 'tabler-license.txt')),
+  ...[...logos.values()].map((file) => fs.copyFile(path.join(logoDir, file), path.join(assetsDir, file))),
   fs.writeFile(path.join(DIST, 'index.html'), home),
   fs.writeFile(path.join(sharedDir, 'index.html'), shared),
   fs.writeFile(path.join(assetsDir, assets.bmeCss), css),

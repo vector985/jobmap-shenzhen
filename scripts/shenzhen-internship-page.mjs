@@ -16,7 +16,7 @@ const companyTypes = {
   university: '高校',
 };
 
-export function shenzhenInternshipPage({ jobs, tracks, employers, locations, toPx, paths, labels, brandMark, esc, assets, view, prefix, amap }) {
+export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, locations, toPx, paths, labels, brandMark, esc, assets, view, prefix, amap }) {
   const trackNames = new Map(tracks.map((track) => [track.id, track.name]));
   const knownDistricts = new Set(labels.map((label) => label.name));
   const ids = new Set();
@@ -30,7 +30,9 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, locations, toP
     if (!employers.some((employer) => employer.id === id) || !knownDistricts.has(district) ||
         !Array.isArray(point) || point.length !== 2 ||
         !(point[0] >= 113.7 && point[0] <= 114.7 && point[1] >= 22.4 && point[1] <= 22.9) ||
-        !point.every(Number.isFinite) || !address || !place || !focus || new URL(source).protocol !== 'https:') {
+        !point.every(Number.isFinite) || !address || !place || !focus || new URL(source).protocol !== 'https:' ||
+        (location.metro && (!location.metro.station || !location.metro.line || location.metro.point?.length !== 2 ||
+          !location.metro.point.every(Number.isFinite)))) {
       throw new Error('无效的机构点位：' + id);
     }
   }
@@ -54,48 +56,55 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, locations, toP
   const districts = [...new Set([
     ...visible.map((job) => job.district).filter(Boolean),
     ...Object.values(locations).map(({ district }) => district),
-  ])].sort((a, b) => a.localeCompare(b, 'zh'));
-  const districtCounts = new Map();
-  for (const job of visible) {
-    if (job.district) districtCounts.set(job.district, (districtCounts.get(job.district) || 0) + 1);
-  }
+  ])].sort((a, b) => visible.filter(j => j.district === b).length - visible.filter(j => j.district === a).length || a.localeCompare(b, 'zh'));
+  const icon = (name) => icons.get(name);
+  const logo = (id, name) => logos.has(id)
+    ? `<img class="logo" alt="" src="${prefix}assets/${logos.get(id)}">`
+    : `<span aria-hidden="true" class="logo monogram" data-brand="${esc(id)}">${esc(name.slice(0, 1))}</span>`;
+  const external = (url, label) => {
+    if (new URL(url).protocol !== 'https:') throw new Error('无效的外链');
+    return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}${icon('arrow-up-right')}</a>`;
+  };
   const options = (values) => values.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
   const keyedOptions = (values) => values.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('');
-  const employerLinks = employers.filter((employer) => employer.url);
-  const employerItems = employerLinks.map(({ name, aliases, type, url }) => {
-    if (new URL(url).protocol !== 'https:') throw new Error('无效的企业入口：' + name);
-    return `<li class="employer-item" data-company-type="${type}" data-search="${esc([name, ...aliases].join(' '))}">
-      <b>${esc(name)}</b><a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="打开${esc(name)}招聘入口">招聘入口</a>
+  const employerItems = employers.map(({ id, name, aliases, type, url }) => {
+    const office = locations[id];
+    return `<li class="employer-item" data-district="${esc(office?.district || '')}" data-employer="${id}" data-name="${esc(name)}" data-company-type="${type}" data-search="${esc([name, ...aliases, office?.place].join(' '))}">
+      <button type="button" class="select-employer">${logo(id, name)}<b>${esc(name)}</b><span></span></button>
+      <div>${office ? esc(office.district) + ' · ' : ''}${companyTypes[type]}${url ? external(url, '招聘入口') : ''}</div>
     </li>`;
   }).join('');
 
   const mapLabels = labels.map(({ x, y, name }) =>
     `<text class="map-label" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(name)}</text>`).join('');
   const employerMarkers = employers.filter(({ id }) => locations[id]).map(({ id, type, name, aliases, url }) => {
-    const { district, point, address, place, focus, source, label } = locations[id];
+    const { district, point, address, place, focus, source, label, metro } = locations[id];
     const [x, y] = toPx(...point);
     const amap = 'https://uri.amap.com/search?' + new URLSearchParams({ keyword: place, city: '深圳', src: 'jobmap-shenzhen', callnative: '0' });
+    // Approximate straight-line distance between two Shenzhen GCJ-02 reference points.
+    const km = metro && Math.hypot((point[0] - metro.point[0]) * 102.7, (point[1] - metro.point[1]) * 111.2);
+    const portal = url || visible.find((j) => employerByName.get(j.org).id === id)?.url;
     return `<div class="employer-marker" data-employer="${esc(id)}" data-name="${esc(name)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-lng="${point[0]}" data-lat="${point[1]}" data-district="${esc(district)}" data-search="${esc([name, ...aliases, place].join(' '))}" data-company-type="${type}" hidden>
       <i class="marker-dot" aria-hidden="true"></i><i class="marker-line" aria-hidden="true"></i>
-      <button type="button" aria-controls="employer-popover" aria-expanded="false">${esc(label || name)}</button>
+      <button type="button" aria-controls="employer-popover" aria-expanded="false">${logo(id, name)}${esc(label || name)}</button>
       <template>
-        <h3 id="employer-title">${esc(name)}</h3>
-        <p class="employer-focus">${companyTypes[type]} · ${esc(focus)}</p>
-        <p class="employer-address"><span>办公参考地址</span>${esc(address)}</p>
-        <p class="employer-jobs" aria-live="polite"></p>
+        <h3 id="employer-title">${logo(id, name)}${esc(name)}</h3>
+        <p class="employer-focus">${esc(focus)}</p>
+        <div class="company-section">
+          <span>办公参考地址</span><p>${esc(address)}</p>
+          <div class="location-links"><button type="button" data-locate>${icon('map-pin')}在地图中定位</button>${external(amap, '高德地图')}</div>
+        </div>
+        ${metro ? `<div class="company-section metro">${icon('train')}<div>${esc(metro.station)}站 · ${esc(metro.line)}<span>${km === 0 ? '校园附近参考站' : '距参考点直线约 ' + km.toFixed(1) + ' km'}</span></div></div>` : ''}
+        <details class="nearby" hidden><summary>相邻参考点</summary><div></div></details>
+        <button type="button" class="employer-jobs" data-show-employer-jobs>${icon('list')}<span></span></button>
         <div class="employer-actions">
-          <button type="button" data-show-employer-jobs>看该机构岗位</button>
-          ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">招聘入口 ↗</a>` : ''}
-          <a href="${esc(amap)}" target="_blank" rel="noopener noreferrer">高德地图 ↗</a>
-          <a href="${esc(source)}" target="_blank" rel="noopener noreferrer">地址来源 ↗</a>
+          ${portal ? external(portal, '查看招聘') : ''}${external(source, '核查来源')}
         </div>
       </template>
     </div>`;
   }).join('');
-  const quickDistricts = [['', '全深圳'], ...districts.map((name) => [name, name])].map(([value, name]) => {
-    const count = value ? districtCounts.get(value) || 0 : visible.length;
-    return `<button class="district-chip" type="button" data-district="${esc(value)}" aria-pressed="${!value}">${esc(name)} <span>${count}</span></button>`;
-  }).join('');
+  const quickDistricts = ['', ...districts].map((value) =>
+    `<button class="district-chip" type="button" data-district="${esc(value)}" aria-pressed="${!value}">${value ? esc(value.replace(/区$/, '')) : '全部'}</button>`).join('');
 
   const cards = visible.map((j) => {
     const track = trackNames.get(j.track);
@@ -103,23 +112,21 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, locations, toP
     const pay = formatPay(j.pay);
     const days = j.days ?? readCommitment(j.term).days;
     const search = [j.title, j.org, name, ...aliases, track, j.summary, j.requirements, j.district, j.location, j.code, j.term, pay, ...(j.keywords || []), ...(j.skills || [])].join(' ');
-    let status = '平台原帖 · 状态待确认';
-    if (j.deadline) status = '截止 ' + j.deadline;
-    if (j.source === '机构公告') status = '公告可查 · 名额待确认';
-    if (j.source === '招聘门户快照') status = '门户快照 · 待重核';
-    if (j.source === '企业岗位页') status = '企业入口 · 状态待确认';
-    if (j.officialObserved) status = '官方目录 · ' + j.checked.slice(5).replace('-', '/') + ' 核查';
+    const date = j.checked.slice(5).replace('-', '月') + '日';
+    const status = j.deadline ? '截止 ' + j.deadline : '';
     return `<article class="role-card" id="${j.id}" data-employer="${esc(id)}" data-track="${j.track}" data-company-type="${type}"${j.district ? ` data-district="${esc(j.district)}"` : ''}${days ? ` data-days="${days}"` : ''}${pay ? ' data-pay' : ''} data-level="${j.level ?? ''}" data-max-level="${j.maxLevel ?? ''}" data-exception-level="${j.exceptionLevel ?? ''}" data-search="${esc(search)}" data-deadline="${esc(j.deadline || '')}" data-checked="${esc(j.checked)}">
-      <div class="role-top"><span class="track-label" data-track="${j.track}">${esc(track)}</span><span class="role-status">${esc(status)}</span></div>
+      <div class="role-top"><button type="button" class="role-org" data-company>${logo(id, name)}${esc(name)}</button><span>${esc(j.district || '深圳')}</span></div>
       <h3><button class="open-role" type="button" hidden>${esc(j.title)}</button><a class="role-fallback" href="${esc(j.url)}">${esc(j.title)}</a></h3>
-      <p class="role-org">${esc(j.org)}</p>
-      <p class="role-meta">${esc(j.district || '深圳')} <span>·</span> ${esc(j.education)} <span>·</span> ${esc(j.fit)}</p>
-      ${pay || j.term ? `<p class="role-terms">${pay ? `<strong class="role-pay">${esc(pay)}</strong>` : ''}${j.term ? `<span>${esc(j.term)}</span>` : ''}</p>` : ''}
+      <button class="save-role" type="button" aria-label="收藏岗位" aria-pressed="false">${icon('bookmark')}</button>
+      <p class="role-meta"><span>实习 · ${esc(track)} · ${esc(j.source === '企业岗位页' ? '公司官网' : j.source)}</span><time title="核查日期 ${esc(j.checked)}" datetime="${esc(j.checked)}">${date}</time></p>
+      <p class="role-terms">${pay ? `<strong class="role-pay">${esc(pay)}</strong> · ` : ''}${esc(j.education)}${days ? ' · 每周 ' + esc(days) + ' 天' : ''}${j.deadline ? ' · ' + esc(status) : ''}</p>
+      <p class="skill-match" hidden></p>
       <template>
         ${j.summary ? `<p class="detail-summary">${esc(j.summary)}</p>` : ''}
         <dl>
           <dt>工作地点</dt><dd>${j.district ? esc(j.district) + ' · ' : ''}${esc(j.location)}</dd>
           <dt>学历与专业</dt><dd>${esc(j.education)} · ${esc(j.fit)}</dd>
+          <dt>工作方向</dt><dd>${esc(track)}</dd>
           <dt>公司类型</dt><dd>${companyTypes[type]}</dd>
           ${pay ? `<dt>薪资</dt><dd class="role-pay">${esc(pay)}</dd>` : ''}
           ${j.term ? `<dt>实习安排</dt><dd>${esc(j.term)}</dd>` : ''}
@@ -142,31 +149,40 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, locations, toP
 <link rel="stylesheet" href="${prefix}assets/${assets.bmeCss}">
 </head>
 <body>
-<header class="mast">
-  <div class="brand">${brandMark}<b lang="en">JOBMAP</b><span>深圳生医工实习</span></div>
-</header>
-<main aria-label="深圳生医工实习地图">
-  <section class="workspace" aria-label="地图和实习列表">
+<main class="workspace" aria-label="深圳生医工实习地图">
+    <div class="map-head">
+      <div class="district-chips surface" role="group" aria-label="区域"><span>区域</span>${quickDistricts}</div>
+      <details class="personal">
+        <summary class="surface"><i>${icon('user')}</i>我的地图${icon('chevron-down')}</summary>
+        <div class="surface menu"><button type="button" data-saved>${icon('bookmark')}我的收藏 <span></span></button><button type="button" data-resume>${icon('file-search')}简历匹配</button></div>
+      </details>
+    </div>
     <div class="map-pane">
-      <div class="map-head"><h2>机构地图</h2><div class="district-chips" role="group" aria-label="快捷选择工作区" hidden>${quickDistricts}</div></div>
       <div class="map-stage">
         ${amap ? `<div id="amap-basemap" class="amap-basemap" role="region" aria-label="高德地图" aria-hidden="true" data-key="${esc(amap.key)}" data-service-host="${esc(amap.serviceHost)}"></div>` : ''}
         <svg class="district-map" viewBox="0 0 ${view.w} ${view.h}" role="img" aria-label="深圳行政区底图">
           <g class="district-outline">${paths}</g><g>${mapLabels}</g>
         </svg>
         <div class="employer-markers" role="group" aria-label="机构点位">${employerMarkers}</div>
-        <div class="map-tools" aria-label="地图缩放" hidden><button type="button" data-zoom="in" aria-label="放大">＋</button><button type="button" data-zoom="out" aria-label="缩小">−</button><button type="button" data-zoom="reset" aria-label="复位">↺</button></div>
-        <section class="employer-popover" id="employer-popover" aria-labelledby="employer-title" hidden>
-          <button type="button" class="close-employer" aria-label="关闭机构小窗">×</button><div class="employer-info"></div>
+        <div class="map-tools surface" aria-label="地图缩放" hidden><button type="button" data-zoom="in" aria-label="放大">${icon('plus')}</button><button type="button" data-zoom="out" aria-label="缩小">${icon('minus')}</button><button type="button" data-zoom="reset" aria-label="复位">${icon('rotate-2')}</button></div>
+        <section class="employer-popover surface" id="employer-popover" aria-labelledby="employer-title" hidden>
+          <button type="button" class="close-employer" aria-label="关闭公司小窗">${icon('x')}</button><div class="employer-info"></div>
         </section>
       </div>
-      <div class="map-key" hidden><span>有匹配岗位</span><span>暂无匹配岗位</span></div>
+      <div class="map-key" hidden></div>
     </div>
     <section class="search-pane" aria-labelledby="results-title">
-      <form class="filters" role="search">
+      <form class="filters surface" role="search">
+        <div class="brand">${brandMark}<h1>深圳生医工实习地图</h1><b lang="en">JOBMAP</b></div>
+        <div class="views" role="group" aria-label="浏览方式">
+          <button type="button" data-view="jobs" aria-pressed="true">全部岗位</button>
+          <button type="button" data-view="companies" aria-pressed="false">公司</button>
+          <button type="button" data-view="saved" aria-pressed="false">收藏</button>
+        </div>
+        <label class="search-box">${icon('search')}<input name="q" type="search" placeholder="公司、岗位或技能" aria-label="搜索公司、岗位或技能"></label>
         <div class="search-toolbar">
-          <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input name="q" type="search" placeholder="搜岗位、机构或技能" aria-label="搜索岗位、机构或技能"></label>
-          <button class="filter-toggle" type="button" aria-expanded="false" aria-controls="job-filters" hidden>筛选<span class="filter-count" hidden></span></button>
+          <button class="filter-toggle" type="button" aria-expanded="false" aria-controls="job-filters" hidden>${icon('adjustments-horizontal')}筛选<span class="filter-count" hidden></span></button>
+          <button type="button" data-resume>用简历找相近岗位${icon('arrow-up-right')}</button>
         </div>
         <div class="filter-grid" id="job-filters">
           <label>工作方向<select name="track"><option value="">全部方向</option>${keyedOptions([...trackNames])}</select></label>
@@ -176,24 +192,35 @@ export function shenzhenInternshipPage({ jobs, tracks, employers, locations, toP
           <label>每周可到岗<select name="days" aria-label="每周可到岗"><option value="">不限天数</option>${keyedOptions([2, 3, 4, 5].map((days) => [days, days + ' 天']))}</select></label>
           <label>薪资<select name="pay" aria-label="薪资"><option value="">不限薪资</option><option value="listed">已标明金额</option></select></label>
         </div>
-        <div class="applied-filters" role="group" aria-label="已选筛选条件" hidden></div>
+        <div class="applied-filters" role="group" aria-label="已选筛选条件" hidden><div class="chips"></div><button class="reset" type="button">清除</button></div>
       </form>
-      <div class="result-head">
-        <h2 id="results-title" tabindex="-1" aria-live="polite">${visible.length} 条实习记录</h2>
-        <div class="result-actions">
-          <button class="reset" type="button" hidden>清除筛选</button>
+      <section class="results surface">
+        <div class="result-head">
+          <div class="result-company" hidden></div>
+          <h2 id="results-title" tabindex="-1" aria-live="polite">${visible.length} 条公开岗位</h2>
           <select class="result-sort" aria-label="岗位排序" hidden><option value="">默认排序</option><option value="deadline">截止日期优先</option><option value="checked">最近核查优先</option></select>
+          <button type="button" class="back" aria-label="返回所有公司" hidden>${icon('arrow-left')}</button>
         </div>
-      </div>
-      <div class="role-list">
-        <details class="employer-directory"><summary>企业招聘入口 <span class="employer-count">${employerLinks.length} 家</span></summary><ul>${employerItems}</ul></details>
-        <p class="empty" hidden>没有符合当前筛选的岗位。</p>
-        <div class="role-results">${cards}</div>
-      </div>
+        <div class="role-list">
+          <ul class="employer-directory" hidden>${employerItems}</ul>
+          <p class="empty" hidden></p>
+          <div class="role-results">${cards}</div>
+        </div>
+      </section>
     </section>
-  </section>
+    <button class="mobile-switch" type="button">${icon('map')}${icon('list')}<span class="switch-map">地图</span><span class="switch-list">岗位列表</span></button>
 </main>
-<dialog class="role-detail" aria-labelledby="detail-title"><div class="detail-head"><div><p class="detail-org"></p><h2 id="detail-title"></h2></div><form method="dialog"><button type="submit" aria-label="关闭岗位详情">×</button></form></div><div class="detail-content"></div></dialog>
+<dialog class="role-detail" aria-labelledby="detail-title"><div class="detail-head"><div><p class="detail-org"></p><h2 id="detail-title"></h2></div><form method="dialog"><button type="submit" aria-label="关闭岗位详情">${icon('x')}</button></form></div><div class="detail-content"></div></dialog>
+<dialog class="resume" aria-labelledby="resume-title">
+  <div class="detail-head"><h2 id="resume-title">用简历找相近岗位</h2><form method="dialog"><button aria-label="关闭简历匹配">${icon('x')}</button></form></div>
+  <form class="resume-form">
+    <label for="resume-text">粘贴技能或项目经历，按命中关键词排序。</label>
+    <textarea id="resume-text" placeholder="例如：用 Python 和 PyTorch 做医学图像分割" maxlength="30000" required autocomplete="off"></textarea>
+    <p role="status">仅在此页匹配，无需填写姓名和联系方式。</p>
+    <button class="apply-link" type="submit">匹配岗位</button>
+  </form>
+</dialog>
+<template id="remove-icon">${icon('x')}</template>
 <script src="${prefix}assets/${assets.mapJs}" defer></script>
 <script src="${prefix}assets/${assets.bmeJs}" defer></script>
 </body>

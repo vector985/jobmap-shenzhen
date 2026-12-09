@@ -1,19 +1,72 @@
 import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const base = process.env.BASE || 'http://127.0.0.1:4173';
-const output = 'docs/shots';
+const base = process.env.BASE || 'http://127.0.0.1:4173/shenzhen-bme/';
+const output = process.env.SHOTS || 'docs/shots';
 await fs.mkdir(output, { recursive: true });
-
-const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const browser = await chromium.launch(process.env.CI ? { headless: true } : { channel: 'msedge', headless: true });
 try {
-  for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
+  for (const [name, width, height] of [['desktop', 1300, 775], ['mobile', 390, 844]]) {
     const page = await browser.newPage({ viewport: { width, height } });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.name));
+    page.setDefaultTimeout(7500);
     const response = await page.goto(base);
-    if (!response?.ok()) throw new Error('无法打开深圳生医工实习地图');
-    await page.getByRole('searchbox').waitFor();
-    await page.screenshot({ path: path.join(output, 'v11-bme-' + name + '.png') });
+    assert(response?.ok(), '无法打开实习地图');
+    const shot = state => page.screenshot({ path: path.join(output, name + '-' + state + '.png') });
+    const el = selector => page.locator(selector);
+    const click = selector => el(selector).first().click();
+    const count = () => el('.role-card:visible').count();
+    const online = new URL(base).hostname.endsWith('github.io');
+    if (online) await el('[data-basemap="amap"]').waitFor({ timeout: 18000 });
+    await el('.open-role').first().waitFor();
+    const initial = await count();
+    assert(initial > 0);
+    await shot('home');
+    await click('.save-role');
+    await click('[data-view=saved]');
+    assert.equal(await count(), 1);
+    await click('.save-role:visible');
+    assert.equal(await count(), 0);
+    await click('[data-view=jobs]');
+    await click('.filters [data-resume]');
+    await el('#resume-text').fill('Python 医学影像 计算机视觉');
+    await click('.resume-form button');
+    assert(await count() > 0);
+    assert(!page.url().includes('Python'));
+    await click('.reset');
+    await click('.filter-toggle');
+    await el('[name=level]').selectOption('3');
+    assert(await count() < initial);
+    await click('.filter-toggle');
+    await click('.reset');
+    await click('.district-chip[data-district="南山区"]');
+    assert.equal(await el('.role-card:visible:not([data-district="南山区"])').count(), 0);
+    await click('.district-chip[data-district=""]');
+    await click('[data-view=companies]');
+    await click('.employer-item[data-employer=szbl] button');
+    assert(await count() > 0);
+    await click('.open-role:visible');
+    await el('.role-detail[open] .apply-link').waitFor();
+    await click('.role-detail .detail-head button');
+    await click('.back');
+    await click('[data-view=jobs]');
+    if (name === 'mobile') await click('.mobile-switch');
+    await click('.employer-marker[data-employer=bytedance] button');
+    await el('.employer-popover').waitFor();
+    assert.equal(await el('#employer-title').innerText(), '字节跳动');
+    assert.equal(await el('.role-card:not([hidden]):not([data-employer=bytedance])').count(), 0);
+    await el('.employer-selected button').waitFor();
+    await page.mouse.move(1, 1);
+    await shot('company');
+    await click('[data-locate]');
+    await click('.close-employer');
+    if (name === 'mobile') await click('.mobile-switch');
+    assert.equal(await count(), initial);
+    assert.deepEqual(errors, []);
+    console.log(name, initial, 'jobs,', await el('.employer-marker:not([hidden])').count(), 'pins, all checks passed');
     await page.close();
   }
 } finally {
