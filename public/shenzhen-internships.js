@@ -27,6 +27,7 @@ const savedMenu = menu.querySelector('[data-saved]');
 const views = [...form.querySelectorAll('[data-view]')];
 const back = document.querySelector('.back');
 const companyHead = document.querySelector('.result-company');
+const context = document.querySelector('.company-context');
 const companyIndex = new Map(employers.map(item => [item.dataset.employer, item]));
 const resume = document.querySelector('.resume');
 const storageKey = 'jobmap.saved.v1';
@@ -103,7 +104,8 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
     if (!restrict && (item.querySelector('a') || data.district) && !counts.has(data.employer) && (!companyType.value || data.companyType === companyType.value) &&
         (!district.value || data.district === district.value) && matchesQuery(data)) counts.set(data.employer, 0);
     item.hidden = !counts.has(data.employer);
-    item.querySelector('.select-employer > span:last-child').textContent = (counts.get(data.employer) || 0) + ' 条岗位';
+    const count = counts.get(data.employer) || 0;
+    item.querySelector('.select-employer > span:last-child').textContent = count ? count + ' 条岗位' : '仅入口';
   }
   if (!counts.has(selectedEmployer)) selectedEmployer = '';
   const company = companyIndex.get(selectedEmployer);
@@ -113,18 +115,25 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
   for (const button of districtButtons) button.setAttribute('aria-pressed', String(district.value === button.dataset.district));
   for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.view === view));
   savedMenu.querySelector('span').textContent = saved.size;
+  if (showDirectory) {
+    const sorted = [...employers].sort((a, b) => Number(Boolean(counts.get(b.dataset.employer))) - Number(Boolean(counts.get(a.dataset.employer))));
+    directory.append(...sorted);
+  }
   directory.hidden = !showDirectory;
   roleResults.hidden = showDirectory;
   back.hidden = companyHead.hidden = !company;
   workspace.classList.toggle('selected', Boolean(company));
+  context.hidden = !company;
+  if (company) context.replaceChildren(company.querySelector('template').content.cloneNode(true));
   if (company) companyHead.replaceChildren(company.querySelector('.logo').cloneNode(true), company.querySelector('b').cloneNode(true));
-  results.textContent = showDirectory ? counts.size + ' 家公司与机构' : total + (view === 'saved' ? ' 条收藏岗位' : ' 条公开岗位');
+  const institutions = employers.filter(item => !item.hidden && ['university', 'institute'].includes(item.dataset.companyType)).length;
+  results.textContent = showDirectory ? (counts.size - institutions) + ' 家千人企业' + (institutions ? ' · ' + institutions + ' 家高校及院所' : '') : total + (view === 'saved' ? ' 条收藏岗位' : ' 条公开岗位');
   sort.hidden = showDirectory || Boolean(company) || total < 2;
   sort.options[0].textContent = skills.length ? '匹配度优先' : '默认排序';
   empty.hidden = showDirectory ? counts.size > 0 : total > 0;
   empty.textContent = view === 'saved' && !saved.size ? '还没有收藏，点击岗位旁的书签即可收藏。' :
     showDirectory ? '没有匹配的公司或机构。' : '没有匹配的岗位。';
-  if (!empty.hidden && company?.querySelector('a')) empty.append(' ', company.querySelector('a').cloneNode(true));
+  if (!empty.hidden && company) empty.textContent = '暂无匹配的实习记录，可查看招聘入口。';
   if (!empty.hidden && !company && !showDirectory && counts.size) {
     const link = document.createElement('button');
     link.textContent = '查看公司招聘入口';

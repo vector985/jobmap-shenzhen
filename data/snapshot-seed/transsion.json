@@ -1,0 +1,40 @@
+{
+  "company": "transsion",
+  "city": "shenzhen",
+  "portalUrl": "https://transsion.zhiye.com/intern/jobs",
+  "fetchedAt": "2026-12-09T16:34:13.555Z",
+  "checkedOn": "2026-12-10",
+  "portalTotal": 135,
+  "portalScanned": 135,
+  "complete": true,
+  "excludedUnconfirmed": 133,
+  "jobs": [
+    {
+      "jobCode": "J19419",
+      "title": "CV算法实习生—AIGC方向",
+      "family": "ai",
+      "type": "intern",
+      "status": "open",
+      "location": "广东省·深圳市",
+      "locationBasis": "stated",
+      "url": "https://transsion.zhiye.com/intern/jobs",
+      "education": "本科及以上",
+      "educationLevel": 2,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "PyTorch",
+          "深度学习"
+        ],
+        "days": 4,
+        "term": "每周至少 4 天 · 至少 6 个月"
+      }
+    }
+  ],
+  "missing": []
+}

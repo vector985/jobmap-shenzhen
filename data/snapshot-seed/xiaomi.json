@@ -1,0 +1,38 @@
+{
+  "company": "xiaomi",
+  "city": "shenzhen",
+  "portalUrl": "https://xiaomi.jobs.f.mioffice.cn/internship",
+  "fetchedAt": "2026-12-09T16:37:03.536Z",
+  "checkedOn": "2026-12-10",
+  "portalTotal": 1,
+  "portalScanned": 1,
+  "complete": true,
+  "excludedUnconfirmed": 0,
+  "jobs": [
+    {
+      "externalId": "7667759268611082522",
+      "title": "安卓应用开发实习生",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市",
+      "locationBasis": "stated",
+      "url": "https://xiaomi.jobs.f.mioffice.cn/internship/position/7667759268611082522/detail",
+      "directPosting": true,
+      "education": "本科及以上",
+      "educationLevel": 2,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Java"
+        ],
+        "term": ""
+      }
+    }
+  ],
+  "missing": []
+}

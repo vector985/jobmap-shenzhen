@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { employerScope } from '../employer-scope.mjs';
+import { honorRows, readDetailText } from './public-browser.mjs';
+import { normalizeJob } from './zhiye.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { collectPages, listedPosting, mergeSnapshot, shenzhenLocations } from './official-catalog.mjs';
@@ -156,4 +160,48 @@ test('notice snapshots retain separate roles on one source and reject changed ev
   assert.equal(snapshot.jobs[0].url, snapshot.jobs[1].url);
   assert.notEqual(snapshot.jobs[0].externalId, snapshot.jobs[1].externalId);
   assert.throws(() => noticeSnapshot(source, { html: html.replace('本科或研究生在读', '') }), /重新审核/);
+});
+
+test('the size gate applies to companies, keeps academic institutions and drops archived aliases', () => {
+  const size = { employees: 1000, checked: '2026-12-10', source: 'https://example.org/staff' };
+  const small = { name: '小公司', aliases: ['旧名'], archived: true };
+  const large = { name: '企业', type: 'tech', size };
+  const orgs = [large, small, { name: '高校', type: 'university' }];
+  const result = employerScope(orgs, [{ org: '旧名' }, { org: '企业' }, { org: '高校' }]);
+  assert.equal(result.employers.length, 2);
+  assert.deepEqual(result.records, [{ org: '企业' }, { org: '高校' }]);
+  assert.throws(() => employerScope([{ ...large, size: { ...size, employees: 999 } }], []));
+  assert.throws(() => employerScope([{ ...large, size: null }], []));
+});
+
+test('every active employer has a distinct identifier and every catalog points to its own employer', () => {
+  const read = name => JSON.parse(readFileSync(new URL('../../data/' + name + '.json', import.meta.url)));
+  const { employers } = employerScope(read('shenzhen-bme-employers'), read('shenzhen-bme-internships'));
+  const sources = read('official-sources');
+  assert.equal(new Set(employers.map(e => e.id)).size, employers.length);
+  for (const e of employers) {
+    if (e.catalog) assert.equal(sources.find(s => s.id === e.catalog)?.company, e.id);
+    if (e.size) assert.equal(new URL(e.url).protocol, 'https:');
+  }
+});
+
+test('Zhiye location, stable ad ID and degree use the published structured fields', () => {
+  const ad = { JobAdName: '硬件实习生', JobAdId: 12345, LocNames: ['广东省·深圳市·坪山区', '南京市'], Degree: '硕士及以上', Status: 1 };
+  const job = normalizeJob(ad, { portalUrl: 'https://example.org' }, { type: 'intern' });
+  assert.equal(job.externalId, '12345');
+  assert.equal(job.educationLevel, 3);
+  assert.deepEqual(shenzhenLocations(ad), ['广东省·深圳市·坪山区']);
+});
+
+test('internship tables and detail pages require role-level evidence', () => {
+  const portal = 'https://example.org/interns';
+  const rows = honorRows('实习生招聘\n运动控制工程师\n研发类\n南京市、深圳市\n实习\n2026-10-03\n软件工程师\n研发类\n深圳市\n社招\n2026-10-03', portal);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].directPosting, false);
+  const url = 'https://example.org/campus/position/12345/detail';
+  const text = '算法实习生\n深圳校招实习\n职位描述\n工程研发\n职位要求\n硕士及以上学历\n投递';
+  assert.equal(readDetailText(text, url).title, '算法实习生');
+  assert.equal(readDetailText(text.replace('深圳', '北京'), url), null);
+  assert.equal(readDetailText(text.replace('投递', ''), url), null);
+  assert.equal(readDetailText(text + '\n职位已下线', url).status, 'closed');
 });

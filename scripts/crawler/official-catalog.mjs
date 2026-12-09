@@ -22,7 +22,7 @@ export function workLocation(item) {
     const location = [value.provinceName, value.cityName, value.districtName, value.name].filter(Boolean).join('·');
     return location ? [location] : [];
   };
-  const fields = ['locations', 'Locations', 'WorkPlace', 'Workplace', 'WorkLocation', 'workLocation', 'JobLocation', 'CityName', 'cityName'];
+  const fields = ['LocNames', 'locations', 'Locations', 'WorkPlace', 'Workplace', 'WorkLocation', 'workLocation', 'JobLocation', 'CityName', 'cityName'];
   const structured = fields.flatMap((key) => read(item[key]));
   const stated = [item.Require, item.Duty].map(text).flatMap((value) =>
     [...value.matchAll(/(?:^|[\n。；])\s*(?:工作地点|实习地点|工作城市)\s*[:：]\s*([^\n。；<]+)/g)].flatMap((match) => read(match[1])),

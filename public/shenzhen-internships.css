@@ -238,3 +238,12 @@ dialog::backdrop { background: #191b1f74; }
   .search-toolbar button { font-size: 13px; }
   .search-toolbar .filter-toggle { min-width: 70px; }
 }
+.company-focus { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 7px 0 0 32px; }
+.company-summary { padding: 12px 17px; background: #fafaf8; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.55; }
+.company-summary p + p { margin-top: 4px; }
+.company-summary div { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 13px; }
+.company-summary p + div { margin-top: 7px; }
+.company-summary a { display: inline-flex; align-items: center; gap: 2px; }
+.company-summary a:first-child { color: var(--accent); font-weight: bold; }
+.company-summary .icon { width: 13px; height: 13px; }
+.company-summary:empty { display: none; }

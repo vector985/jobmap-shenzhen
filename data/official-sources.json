@@ -225,5 +225,152 @@
     "projects": [
       104
     ]
+  },
+  {
+    "id": "bgi",
+    "company": "bgi",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://genomics.zhiye.com",
+    "portalId": "64436a29-8017-4e19-9ae8-715c8ffe061c",
+    "portalUrl": "https://genomics.zhiye.com/intern/jobs",
+    "discover": true,
+    "internSearch": true
+  },
+  {
+    "id": "transsion",
+    "company": "transsion",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://transsion.zhiye.com",
+    "portalId": "3be012d3-6898-43a5-8385-e8b221de15f6",
+    "portalUrl": "https://transsion.zhiye.com/intern/jobs",
+    "discover": true,
+    "internSearch": true
+  },
+  {
+    "id": "ubtech",
+    "company": "ubtech",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://ubtrobot.zhiye.com",
+    "portalId": "4f4d24cb-5973-40d0-9fde-27c6a0dd8570",
+    "portalUrl": "https://ubtrobot.zhiye.com/campus",
+    "discover": true,
+    "internSearch": true
+  },
+  {
+    "id": "bandao",
+    "company": "bandao",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://peninsulalaser.zhiye.com",
+    "portalId": "a3f4769e-25b5-4b97-be5a-9a3196ed1053",
+    "portalUrl": "https://peninsulalaser.zhiye.com/",
+    "discover": true,
+    "internSearch": true
+  },
+  {
+    "id": "yhlo",
+    "company": "yhlo",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://szyhlo.zhiye.com",
+    "portalId": "0ece7248-eb0e-4083-9eba-d41af8ce1d03",
+    "portalUrl": "https://szyhlo.zhiye.com/campus",
+    "discover": true,
+    "internSearch": true
+  },
+  {
+    "id": "winner",
+    "company": "winner",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://winnermedical.zhiye.com",
+    "portalId": "3862409b-73b0-40c4-8033-bec8105db99e",
+    "portalUrl": "https://winnermedical.zhiye.com/campus",
+    "discover": true,
+    "internSearch": true
+  },
+  {
+    "id": "biwin",
+    "company": "biwin",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://biwin1.zhiye.com",
+    "portalId": "2933cb6f-169c-4ff5-85c0-a51f3cc764c0",
+    "portalUrl": "https://biwin1.zhiye.com/intern/jobs",
+    "discover": true,
+    "internSearch": true
+  },
+  {
+    "id": "sunwoda",
+    "company": "sunwoda",
+    "city": "shenzhen",
+    "kind": "zhiye",
+    "host": "https://sunwoda.zhiye.com",
+    "portalId": "f6f6a063-dd84-419f-b87e-53ff643fc48f",
+    "portalUrl": "https://sunwoda.zhiye.com/",
+    "discover": true,
+    "internSearch": true
+  },
+  {
+    "id": "honor",
+    "company": "honor",
+    "city": "shenzhen",
+    "kind": "browser",
+    "profile": "honor",
+    "portalUrl": "https://career.honor.com/SU61b9b9992f9d24431f5050a5/pb/interns.html"
+  },
+  {
+    "id": "baidu",
+    "company": "baidu",
+    "city": "shenzhen",
+    "kind": "browser",
+    "profile": "details",
+    "portalUrl": "https://talent.baidu.com/jobs/list/INTERN",
+    "details": [
+      "https://talent.baidu.com/jobs/detail/INTERN/f8a467f0-2a4a-4238-a21c-412408f85c2e",
+      "https://talent.baidu.com/jobs/detail/INTERN/4487d93f-d68b-4004-9a67-d40d7274db39",
+      "https://talent.baidu.com/jobs/detail/INTERN/6c2b8a7f-5f93-4ff2-97d4-ff9931f9b068"
+    ]
+  },
+  {
+    "id": "insta360",
+    "company": "insta360",
+    "city": "shenzhen",
+    "kind": "browser",
+    "profile": "details",
+    "portalUrl": "https://arashivision.jobs.feishu.cn/campus",
+    "details": [
+      "https://arashivision.jobs.feishu.cn/campus/position/7669741612285872434/detail",
+      "https://arashivision.jobs.feishu.cn/campus/position/7673038252794792228/detail",
+      "https://arashivision.jobs.feishu.cn/campus/position/7711549390724532543/detail",
+      "https://arashivision.jobs.feishu.cn/campus/position/7658194072569923846/detail",
+      "https://arashivision.jobs.feishu.cn/campus/position/7713866602755688758/detail",
+      "https://arashivision.jobs.feishu.cn/campus/position/7707555867914553609/detail"
+    ]
+  },
+  {
+    "id": "anker",
+    "company": "anker",
+    "city": "shenzhen",
+    "kind": "browser",
+    "profile": "details",
+    "portalUrl": "https://anker-in.jobs.feishu.cn/campushirecn",
+    "details": [
+      "https://anker-in.jobs.feishu.cn/campushirecn/position/7672971515193575721/detail"
+    ]
+  },
+  {
+    "id": "xiaomi",
+    "company": "xiaomi",
+    "city": "shenzhen",
+    "kind": "browser",
+    "profile": "details",
+    "portalUrl": "https://xiaomi.jobs.f.mioffice.cn/internship",
+    "details": [
+      "https://xiaomi.jobs.f.mioffice.cn/internship/position/7667759268611082522/detail"
+    ]
   }
 ]

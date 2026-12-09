@@ -36,6 +36,7 @@ async function crawlZhiye(source) {
   const picks = new Map((source.jobs || []).map((job) => [job.code.toLowerCase(), job]));
   const snapshot = await collectPages(
     async (options) => {
+      if (source.internSearch) options.keyword = '实习';
       await politeDelay(target.host, delay);
       try {
         return await fetchJobPage(source, { ...options, throttle: false });
@@ -48,7 +49,9 @@ async function crawlZhiye(source) {
     (item) => {
       const code = parseJobCode(item.JobAdName);
       const id = item.JobAdId ?? item.Id ?? item.ID ?? item.id;
-      return code?.toLowerCase() || (id == null ? '' : `id:${id}`);
+      // A single job code may appear in several ads. Count ads for pagination and merge jobs by code later.
+      if (source.internSearch && id != null) return String(id);
+      return code?.toLowerCase() || (id == null ? '' : String(id).toLowerCase());
     },
   );
   const jobs = [];
@@ -57,12 +60,19 @@ async function crawlZhiye(source) {
     const location = shenzhenLocations(item);
     let selection = picks.get(key);
     if (!selection && source.discover) {
-      if (!location.length || !parseJobCode(item.JobAdName)) {
+      if (!location.length || (!parseJobCode(item.JobAdName) && !item.JobAdId)) {
         excluded += 1;
         continue;
       }
       const category = hiringTypeOfCategory(item.Category || '');
       const type = /实习/i.test(item.JobAdName) ? 'intern' : category;
+      const changed = Date.parse(item.ChangeDate);
+      if (Date.parse(item.EndTime) > 0 && Date.parse(item.EndTime) < Date.parse(TODAY)) { excluded++; continue; }
+      if (source.internSearch && (type !== 'intern' || !Number.isFinite(changed) ||
+          changed < Date.parse(TODAY) - 365 * 86400000)) {
+        excluded++;
+        continue;
+      }
       selection = { family: jobFamily(item.JobAdName), type };
     }
     if (!selection) continue;
@@ -73,7 +83,7 @@ async function crawlZhiye(source) {
     }
     jobs.push(job);
   }
-  return { ...snapshot, jobs, seenIds: new Set(snapshot.rows.keys()), excluded };
+  return { ...snapshot, jobs, seenIds: new Set(jobs.map(job => (job.jobCode || job.externalId).toLowerCase())), excluded };
 }
 
 async function crawlMoka(source) {

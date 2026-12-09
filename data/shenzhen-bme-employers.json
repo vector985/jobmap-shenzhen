@@ -8,7 +8,12 @@
       "飞利浦医疗"
     ],
     "url": "https://www.careers.philips.com/global/en/philips-jobs-in-china?rk=l-philips-jobs-in-china&s=1",
-    "catalog": "philips"
+    "catalog": "philips",
+    "size": {
+      "employees": 65300,
+      "source": "https://www.documents.philips.com/assets/20260429/d7192b0cca3a4892bccbb43b00c21091.pdf#page=3",
+      "checked": "2026-12-10"
+    }
   },
   {
     "id": "siemens-healthineers",
@@ -20,7 +25,12 @@
       "深圳磁共振"
     ],
     "url": "https://www.siemens-healthineers.cn/careers/campus-recruit",
-    "catalog": "siemens-healthineers"
+    "catalog": "siemens-healthineers",
+    "size": {
+      "employees": 74000,
+      "source": "https://www.siemens-healthineers.com/careers/faq",
+      "checked": "2026-12-10"
+    }
   },
   {
     "id": "sonoscape",
@@ -31,7 +41,12 @@
       "开立"
     ],
     "url": "https://app.mokahr.com/campus-recruitment/sonoscape/94392/#/",
-    "catalog": "sonoscape-moka"
+    "catalog": "sonoscape-moka",
+    "size": {
+      "employees": 3133,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300633",
+      "checked": "2026-12-10"
+    }
   },
   {
     "id": "snibe",
@@ -42,7 +57,12 @@
       "新产业"
     ],
     "url": "https://snibe.zhiye.com/campus/jobs",
-    "catalog": "snibe"
+    "catalog": "snibe",
+    "size": {
+      "employees": 2785,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300832",
+      "checked": "2026-12-10"
+    }
   },
   {
     "id": "mindray",
@@ -53,7 +73,12 @@
       "迈瑞"
     ],
     "url": "https://mindray.zhiye.com/jobs",
-    "catalog": "mindray"
+    "catalog": "mindray",
+    "size": {
+      "employees": 21288,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300760",
+      "checked": "2026-12-10"
+    }
   },
   {
     "id": "huawei",
@@ -64,7 +89,12 @@
       "华为云"
     ],
     "url": "https://career.huawei.com/cn/campus-recruitment-job-list?recruitmentType=INTERN",
-    "catalog": "huawei"
+    "catalog": "huawei",
+    "size": {
+      "employees": 213000,
+      "source": "https://www-file.huawei.com/dam/asset/view/d55d8dbe8259426d9bb4fb6eb729bf22.pdf#page=8",
+      "checked": "2026-12-10"
+    }
   },
   {
     "id": "alibaba",
@@ -78,7 +108,12 @@
       "淘天"
     ],
     "url": "https://campus-talent.alibaba.com/campus/index",
-    "catalog": "alibaba"
+    "catalog": "alibaba",
+    "size": {
+      "employees": 133073,
+      "source": "https://stockanalysis.com/stocks/baba/employees/",
+      "checked": "2026-12-10"
+    }
   },
   {
     "id": "bytedance",
@@ -93,7 +128,12 @@
       "豆包"
     ],
     "url": "https://jobs.bytedance.com/campus/",
-    "catalog": "bytedance"
+    "catalog": "bytedance",
+    "size": {
+      "employees": 150000,
+      "source": "https://www.bytedance.com/",
+      "checked": "2026-12-10"
+    }
   },
   {
     "id": "tencent",
@@ -107,7 +147,12 @@
       "QQ"
     ],
     "url": "https://join.qq.com/",
-    "catalog": "tencent"
+    "catalog": "tencent",
+    "size": {
+      "employees": 87412,
+      "source": "https://static.www.tencent.com/uploads/2026/04/09/f6dbd30b3d8ca9c65f76f3d73b7da739.pdf#page=93",
+      "checked": "2026-12-10"
+    }
   },
   {
     "id": "dji",
@@ -118,7 +163,12 @@
       "大疆创新"
     ],
     "url": "https://apply.careers.dji.com/social-recruitment/dji/168240?locale=zh-CN",
-    "catalog": "dji-moka"
+    "catalog": "dji-moka",
+    "size": {
+      "employees": 14000,
+      "source": "https://careers.dji.com/zh-CN/about",
+      "checked": "2026-12-10"
+    }
   },
   {
     "id": "siat",
@@ -142,66 +192,868 @@
     "id": "gaoshi",
     "name": "高视泰靓",
     "type": "medical",
-    "aliases": []
+    "aliases": [],
+    "archived": true
   },
   {
     "id": "shangchi",
     "name": "上池诊断",
     "type": "medical",
-    "aliases": []
+    "aliases": [],
+    "archived": true
   },
   {
     "id": "bandao",
     "name": "半岛医疗",
     "type": "medical",
-    "aliases": []
+    "aliases": [],
+    "size": {
+      "employees": 1300,
+      "source": "https://peninsula-med.com/about.html?loc=0",
+      "checked": "2026-12-10"
+    },
+    "url": "https://peninsulalaser.zhiye.com/",
+    "focus": "医疗器械 · 嵌入式 · 硬件测试",
+    "catalog": "bandao",
+    "office": {
+      "address": "深圳市宝安区留仙三路长丰工业区F2栋",
+      "source": "https://www.peninsula-med.com/about.html"
+    }
   },
   {
     "id": "kingfocus",
     "name": "金准生物",
     "type": "medical",
-    "aliases": []
+    "aliases": [],
+    "archived": true
   },
   {
     "id": "wisi",
     "name": "微思劢智造",
     "type": "medical",
-    "aliases": []
+    "aliases": [],
+    "archived": true
   },
   {
     "id": "shokz",
     "name": "韶音科技",
     "type": "tech",
-    "aliases": []
+    "aliases": [],
+    "size": {
+      "employees": 1000,
+      "source": "https://jdjyw.jlu.edu.cn/portal/recruit/details?id=0c8c3c731e4d46c1944f1dc2b02a3763",
+      "checked": "2026-12-10"
+    },
+    "url": "https://app.mokahr.com/campus-recruitment/aftershokzhr/36940",
+    "focus": "智能穿戴 · 音频信号 · 健康算法",
+    "office": {
+      "address": "深圳市南山区西丽街道4221号德莱名居合楼",
+      "source": "https://support.shokz.com/privacy-policy"
+    }
   },
   {
     "id": "ecoa",
     "name": "冰智科技",
     "type": "medical",
-    "aliases": []
+    "aliases": [],
+    "archived": true
   },
   {
     "id": "csr",
     "name": "康诺思腾",
     "type": "medical",
-    "aliases": []
+    "aliases": [],
+    "archived": true
   },
   {
     "id": "wegene",
     "name": "微基因",
     "type": "medical",
-    "aliases": []
+    "aliases": [],
+    "archived": true
   },
   {
     "id": "realityloop",
     "name": "现实回环",
     "type": "tech",
-    "aliases": []
+    "aliases": [],
+    "archived": true
   },
   {
     "id": "huize",
     "name": "慧择网",
     "type": "tech",
-    "aliases": []
+    "aliases": [],
+    "archived": true
+  },
+  {
+    "id": "edan",
+    "name": "理邦仪器",
+    "type": "medical",
+    "aliases": [
+      "EDAN",
+      "理邦"
+    ],
+    "url": "https://www.edan.com/join/",
+    "focus": "超声影像 · 心电信号 · 医疗人工智能",
+    "size": {
+      "employees": 2475,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300206",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市坪山区坑梓街道金沙社区金辉路15号"
+    }
+  },
+  {
+    "id": "lifotronic",
+    "name": "普门科技",
+    "type": "medical",
+    "aliases": [
+      "Lifotronic",
+      "普门"
+    ],
+    "url": "https://www.lifotronic.com/job/campus.html",
+    "focus": "体外诊断 · 康复设备 · 嵌入式",
+    "size": {
+      "employees": 1756,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SH688389",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市龙华区观湖街道观城社区求知东路8号普门科技总部大厦"
+    }
+  },
+  {
+    "id": "yhlo",
+    "name": "亚辉龙",
+    "type": "medical",
+    "aliases": [
+      "YHLO",
+      "亚辉龙生物"
+    ],
+    "url": "https://szyhlo.zhiye.com/campus",
+    "focus": "免疫诊断 · 医疗仪器 · 临床应用",
+    "catalog": "yhlo",
+    "size": {
+      "employees": 1664,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SH688575",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市龙岗区宝龙街道宝龙二路亚辉龙生物科技厂区1栋"
+    }
+  },
+  {
+    "id": "bgi",
+    "name": "华大集团",
+    "type": "medical",
+    "aliases": [
+      "华大基因",
+      "华大智造",
+      "华大",
+      "BGI",
+      "MGI"
+    ],
+    "url": "https://genomics.zhiye.com/intern/jobs",
+    "focus": "生物信息 · 医疗数据 · 仪器研发",
+    "catalog": "bgi",
+    "size": {
+      "employees": 3580,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300676",
+      "checked": "2026-12-10",
+      "basis": "旗下上市公司华大基因"
+    },
+    "office": {
+      "address": "深圳市盐田区梅沙街道云华路9号华大时空中心B区8层"
+    }
+  },
+  {
+    "id": "winner",
+    "name": "稳健医疗",
+    "type": "medical",
+    "aliases": [
+      "WinnerMedical",
+      "稳健",
+      "全棉时代"
+    ],
+    "url": "https://winnermedical.zhiye.com/campus",
+    "focus": "医疗耗材 · 质量管理 · 注册法规",
+    "catalog": "winner",
+    "size": {
+      "employees": 15855,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300888",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市龙华区民治街道北站社区汇隆商务中心2号楼42层"
+    }
+  },
+  {
+    "id": "cr999",
+    "name": "华润三九",
+    "type": "medical",
+    "aliases": [
+      "华润医药",
+      "三九",
+      "999"
+    ],
+    "url": "https://runjob.crc.com.cn/#/homepage?id=2092202183442501634",
+    "focus": "临床数据 · 医药质量 · 数字健康",
+    "size": {
+      "employees": 30304,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ000999",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市龙华区观湖街道观澜高新园区观清路1号"
+    }
+  },
+  {
+    "id": "joincare",
+    "name": "健康元",
+    "type": "medical",
+    "aliases": [
+      "Joincare",
+      "健康元药业"
+    ],
+    "url": "https://www.joincare.com/Join/1.html",
+    "focus": "临床研究 · 统计分析 · 质量管理",
+    "size": {
+      "employees": 13575,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SH600380",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区高新区北区朗山路17号健康元药业集团大厦"
+    }
+  },
+  {
+    "id": "hepalink",
+    "name": "海普瑞",
+    "type": "medical",
+    "aliases": [
+      "Hepalink",
+      "海普瑞药业"
+    ],
+    "url": "https://app.mokahr.com/social-recruitment/testhepalink/38173",
+    "focus": "质量体系 · 医药数据 · 注册法规",
+    "size": {
+      "employees": 2150,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ002399",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区松坪山郎山路21号"
+    }
+  },
+  {
+    "id": "kangtai",
+    "name": "康泰生物",
+    "type": "medical",
+    "aliases": [
+      "BioKangtai",
+      "深圳康泰"
+    ],
+    "url": "https://www.biokangtai.com/join.html",
+    "focus": "临床数据 · 质量管理 · 统计分析",
+    "size": {
+      "employees": 1957,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300601",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区粤海街道科技园社区科发路222号康泰集团大厦"
+    }
+  },
+  {
+    "id": "zte",
+    "name": "中兴通讯",
+    "type": "tech",
+    "aliases": [
+      "ZTE",
+      "中兴"
+    ],
+    "url": "https://job.zte.com.cn/cn/campus-recruitment/Recruitment_positions/intern.html",
+    "focus": "信号处理 · 嵌入式 · 人工智能",
+    "size": {
+      "employees": 65095,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ000063",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区高新技术产业园科技南路中兴通讯大厦"
+    }
+  },
+  {
+    "id": "sangfor",
+    "name": "深信服",
+    "type": "tech",
+    "aliases": [
+      "Sangfor",
+      "深信服科技"
+    ],
+    "url": "https://hr.sangfor.com/schoolRecruitment/trainee",
+    "focus": "机器学习 · 软件研发 · 测试开发",
+    "size": {
+      "employees": 7282,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300454",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区西丽街道仙洞路16号深信服科技大厦"
+    }
+  },
+  {
+    "id": "byd",
+    "name": "比亚迪",
+    "type": "tech",
+    "aliases": [
+      "BYD"
+    ],
+    "url": "https://job.byd.com/",
+    "focus": "感知算法 · 嵌入式 · 传感器",
+    "size": {
+      "employees": 869622,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ002594",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市坪山区比亚迪路3009号"
+    }
+  },
+  {
+    "id": "pingan",
+    "name": "中国平安",
+    "type": "tech",
+    "aliases": [
+      "PingAn",
+      "平安科技",
+      "平安健康"
+    ],
+    "url": "https://talent.pingan.com/recruit/school.html",
+    "focus": "医疗人工智能 · 健康数据 · 软件开发",
+    "size": {
+      "employees": 258806,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SH601318",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市福田区益田路5033号平安金融中心47、48、108、109、110、111、112层"
+    }
+  },
+  {
+    "id": "sf",
+    "name": "顺丰控股",
+    "type": "tech",
+    "aliases": [
+      "顺丰科技",
+      "SF",
+      "顺丰"
+    ],
+    "url": "https://campus.sf-express.com/",
+    "focus": "机器视觉 · 运筹优化 · 软件开发",
+    "size": {
+      "employees": 158761,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ002352",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区科技南一路深投控创智天地大厦B座"
+    }
+  },
+  {
+    "id": "megmeet",
+    "name": "麦格米特",
+    "type": "tech",
+    "aliases": [
+      "Megmeet"
+    ],
+    "url": "https://wecruit.hotjob.cn/SU6282075e0dcad413c09efe26/pb/school.html",
+    "focus": "医疗电源 · 电路设计 · 嵌入式",
+    "size": {
+      "employees": 8894,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ002851",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区高新区北区朗山路13号清华紫光科技园5层A"
+    }
+  },
+  {
+    "id": "topband",
+    "name": "拓邦股份",
+    "type": "tech",
+    "aliases": [
+      "Topband",
+      "拓邦"
+    ],
+    "url": "https://www.topband.com/cn/topband-job",
+    "focus": "机器人 · 控制系统 · 嵌入式",
+    "size": {
+      "employees": 13208,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ002139",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市宝安区石岩街道塘头社区永腾三路1号拓邦工业园"
+    }
+  },
+  {
+    "id": "sunwoda",
+    "name": "欣旺达",
+    "type": "tech",
+    "aliases": [
+      "Sunwoda"
+    ],
+    "url": "https://sunwoda.zhiye.com/",
+    "focus": "电池管理 · 嵌入式 · 电子测试",
+    "catalog": "sunwoda",
+    "size": {
+      "employees": 63696,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300207",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市宝安区石岩街道石龙社区龙强路2号欣旺达电子股份有限公司智慧园区"
+    }
+  },
+  {
+    "id": "avary",
+    "name": "鹏鼎控股",
+    "type": "tech",
+    "aliases": [
+      "Avary",
+      "鹏鼎"
+    ],
+    "url": "https://avaryholding.zhiye.com/",
+    "focus": "精密电路 · PCB · 质量工程",
+    "size": {
+      "employees": 47573,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ002938",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市宝安区新安街道海滨社区海秀路2038号鹏鼎时代大厦A座27层"
+    }
+  },
+  {
+    "id": "biwin",
+    "name": "佰维存储",
+    "type": "tech",
+    "aliases": [
+      "BIWIN",
+      "佰维"
+    ],
+    "url": "https://biwin1.zhiye.com/intern/jobs",
+    "focus": "嵌入式 · 固件开发 · 硬件测试",
+    "catalog": "biwin",
+    "size": {
+      "employees": 2852,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SH688525",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区桃源街道平山社区留仙大道1213号众冠红花岭工业南区2区4、8栋1层-3层及4栋4层"
+    }
+  },
+  {
+    "id": "hanslaser",
+    "name": "大族激光",
+    "type": "tech",
+    "aliases": [
+      "Han’sLaser",
+      "大族"
+    ],
+    "url": "https://app.mokahr.com/social-recruitment/hanslaser/46382#/",
+    "focus": "光学系统 · 机器视觉 · 运动控制",
+    "size": {
+      "employees": 20961,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ002008",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区深南大道9988号大族科技中心"
+    }
+  },
+  {
+    "id": "appotronics",
+    "name": "光峰科技",
+    "type": "tech",
+    "aliases": [
+      "Appotronics",
+      "光峰"
+    ],
+    "url": "https://www.appotronics.com/social-recruitment/",
+    "focus": "激光显示 · 图像处理 · 光学系统",
+    "size": {
+      "employees": 1242,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SH688007",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区西丽街道仙洞路8号光峰科技总部大厦"
+    }
+  },
+  {
+    "id": "ofilm",
+    "name": "欧菲光",
+    "type": "tech",
+    "aliases": [
+      "OFilm"
+    ],
+    "url": "https://www.ofilm.com/job.html",
+    "focus": "光学成像 · 图像算法 · 传感器",
+    "size": {
+      "employees": 11415,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ002456",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区蛇口商海路91号太子湾商务广场T6栋9层"
+    }
+  },
+  {
+    "id": "het",
+    "name": "和而泰",
+    "type": "tech",
+    "aliases": [
+      "H&T",
+      "和而泰智能控制"
+    ],
+    "url": "https://www.szhittech.com/join",
+    "focus": "智能硬件 · 嵌入式 · 控制系统",
+    "size": {
+      "employees": 9168,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ002402",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区高新南区科技南十路6号深圳航天科技创新研究院大厦D座10楼1010-1011"
+    }
+  },
+  {
+    "id": "kaifa",
+    "name": "深科技",
+    "type": "tech",
+    "aliases": [
+      "Kaifa",
+      "长城开发"
+    ],
+    "url": "https://www.kaifa.cn/rcfz/index_70.aspx",
+    "focus": "医疗电子 · 测试工程 · 质量工程",
+    "size": {
+      "employees": 29330,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ000021",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市福田区彩田路7006号"
+    }
+  },
+  {
+    "id": "ewpt",
+    "name": "长盈精密",
+    "type": "tech",
+    "aliases": [
+      "Everwin",
+      "长盈"
+    ],
+    "url": "https://www.ewpt.com/Job.html",
+    "focus": "精密结构 · 可穿戴设备 · 自动化",
+    "size": {
+      "employees": 34315,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300115",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市宝安区燕罗街道象山大道78号长盈精密总部"
+    }
+  },
+  {
+    "id": "sinovatio",
+    "name": "中新赛克",
+    "type": "tech",
+    "aliases": [
+      "Sinovatio"
+    ],
+    "url": "https://recruit.sinovatio.com",
+    "focus": "信号处理 · 数据分析 · 软件开发",
+    "size": {
+      "employees": 1248,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ002912",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区粤海街道高新区社区高新南七道20号深圳国家工程实验室大楼A1403"
+    }
+  },
+  {
+    "id": "anker",
+    "name": "安克创新",
+    "type": "tech",
+    "aliases": [
+      "Anker",
+      "安克"
+    ],
+    "url": "https://career.anker-in.com/universities/recruitment/",
+    "focus": "计算机视觉 · 智能硬件 · 机器人",
+    "catalog": "anker",
+    "size": {
+      "employees": 6239,
+      "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300866",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市宝安区雪花科创城润智研发中心1栋",
+      "source": "https://disc.static.szse.cn/disc/disk03/finalpage/2025-11-12/0729dfd6-9431-44ed-ac2e-4198ea879ca4.PDF#page=1"
+    }
+  },
+  {
+    "id": "insta360",
+    "name": "影石创新",
+    "type": "tech",
+    "aliases": [
+      "影石",
+      "Insta360"
+    ],
+    "url": "https://arashivision.jobs.feishu.cn/campus",
+    "focus": "三维重建 · 计算机视觉 · 图像算法",
+    "catalog": "insta360",
+    "size": {
+      "employees": 3952,
+      "source": "https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?id=12251364&stockid=688775",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市宝安区兴业路1100号金利通金融中心大厦2栋",
+      "source": "https://wassets.insta360.com/common/0732d364afeb43539ae7ba89cd76911d/2025%E5%B9%B4%E5%B9%B4%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf#page=10"
+    }
+  },
+  {
+    "id": "honor",
+    "name": "荣耀",
+    "type": "tech",
+    "aliases": [
+      "HONOR",
+      "荣耀终端"
+    ],
+    "url": "https://career.honor.com/SU61b9b9992f9d24431f5050a5/pb/interns.html",
+    "focus": "可穿戴设备 · 机器人 · 多模态算法",
+    "catalog": "honor",
+    "size": {
+      "employees": 14000,
+      "source": "https://www.honor.com/cn/honor-esg/employee-development/",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市福田区中康路136号新一代产业园1栋",
+      "source": "https://www.honor.com/content/dam/honor/qa-ar/privacy/overview/pdf/%E8%8D%A3%E8%80%80%E7%BB%88%E7%AB%AFISO27701%E8%AF%81%E4%B9%A6.pdf#page=3"
+    }
+  },
+  {
+    "id": "inovance",
+    "name": "汇川技术",
+    "type": "tech",
+    "aliases": [
+      "汇川",
+      "Inovance"
+    ],
+    "url": "https://recruit.inovance.com/intern/jobs",
+    "focus": "运动控制 · 嵌入式 · 自动化",
+    "size": {
+      "employees": 20000,
+      "source": "https://recruit.inovance.com/",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市龙华区观澜街道润清二路6号汇川技术总部大厦",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-04-28/1225208488.PDF#page=8"
+    }
+  },
+  {
+    "id": "transsion",
+    "name": "传音控股",
+    "type": "tech",
+    "aliases": [
+      "传音",
+      "Transsion"
+    ],
+    "url": "https://transsion.zhiye.com/intern/jobs",
+    "focus": "影像算法 · 信号处理 · 嵌入式",
+    "catalog": "transsion",
+    "size": {
+      "employees": 19870,
+      "source": "https://dataclouds.cninfo.com.cn/shgonggao/2025/2025-04-24/0e720eb1202811f0ba8cfa163e957f7a.pdf#page=48",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区仙元路8号传音大厦",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-08-18/1225476410.PDF#page=6"
+    }
+  },
+  {
+    "id": "ubtech",
+    "name": "优必选",
+    "type": "tech",
+    "aliases": [
+      "UBTECH",
+      "优必选科技"
+    ],
+    "url": "https://ubtrobot.zhiye.com/campus",
+    "focus": "运动控制 · 人形机器人 · 视觉感知",
+    "catalog": "ubtech",
+    "size": {
+      "employees": 2550,
+      "source": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0414/2026041401169_c.pdf#page=143",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区学苑大道南山智园",
+      "source": "https://zhaopin.ubtrobot.com/campus"
+    }
+  },
+  {
+    "id": "baidu",
+    "name": "百度",
+    "type": "tech",
+    "aliases": [
+      "Baidu",
+      "百度智能云"
+    ],
+    "url": "https://talent.baidu.com/jobs/list/INTERN",
+    "focus": "语音合成 · 人工智能 · 多模态",
+    "catalog": "baidu",
+    "size": {
+      "employees": 33500,
+      "source": "https://stockanalysis.com/stocks/bidu/employees/",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区学府路百度国际大厦",
+      "source": "https://baitong.baidu.com/contact.html"
+    }
+  },
+  {
+    "id": "xiaomi",
+    "name": "小米",
+    "type": "tech",
+    "aliases": [
+      "小米集团",
+      "Xiaomi"
+    ],
+    "url": "https://hr.xiaomi.com/website/opportunities.html?project=%E5%AE%9E%E4%B9%A0",
+    "focus": "可穿戴设备 · 安卓开发 · 图像算法",
+    "catalog": "xiaomi",
+    "size": {
+      "employees": 52509,
+      "source": "https://stockanalysis.com/quote/hkg/1810/employees/",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳",
+      "source": "https://xiaomi.jobs.f.mioffice.cn/internship/position/7667759268611082522/detail"
+    }
+  },
+  {
+    "id": "meituan",
+    "name": "美团",
+    "type": "tech",
+    "aliases": [
+      "Meituan",
+      "美团无人机"
+    ],
+    "url": "https://zhaopin.meituan.com/web/campus",
+    "focus": "计算机视觉 · 机器学习 · 软件开发",
+    "size": {
+      "employees": 111298,
+      "source": "https://stockanalysis.com/quote/hkg/3690/employees/",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳",
+      "source": "https://www.meituan.com/news/NN230109001037619"
+    }
+  },
+  {
+    "id": "jd",
+    "name": "京东",
+    "type": "tech",
+    "aliases": [
+      "JD",
+      "京东科技",
+      "京东集团"
+    ],
+    "url": "https://campus.jd.com/",
+    "focus": "人工智能 · 软件开发 · 数据分析",
+    "size": {
+      "employees": 776682,
+      "source": "https://stockanalysis.com/stocks/jd/employees/",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳",
+      "source": "https://aeo.uibe.edu.cn/front/zph.jspa?tid=2089195640562188290"
+    }
+  },
+  {
+    "id": "kuaishou",
+    "name": "快手",
+    "type": "tech",
+    "aliases": [
+      "Kuaishou",
+      "快手科技"
+    ],
+    "url": "https://campus.kuaishou.cn/",
+    "focus": "视频算法 · 多模态 · 深度学习",
+    "size": {
+      "employees": 24202,
+      "source": "https://stockanalysis.com/quote/hkg/1024/employees/",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳",
+      "source": "https://jobs.ultraai.site/jobs/kuaishou_trainee/22193"
+    }
+  },
+  {
+    "id": "oppo",
+    "name": "OPPO",
+    "type": "tech",
+    "aliases": [
+      "欧珀",
+      "OPPO研究院"
+    ],
+    "focus": "睡眠算法 · 生理信号 · 健康穿戴",
+    "url": "https://career.oppo.com/official/oppo/recruitment/post?recruitType=OFFEN-RECRUITMENT",
+    "size": {
+      "employees": 40000,
+      "source": "https://www.oppo.com/cn/about/",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳市南山区前海周大福金融大厦（睡眠算法实习工作地点）",
+      "source": "https://www.shixiseng.com/intern/inn_36227hppputs?pcm=pc_SearchList"
+    }
+  },
+  {
+    "id": "vivo",
+    "name": "vivo",
+    "type": "tech",
+    "aliases": [
+      "维沃",
+      "vivo研究院"
+    ],
+    "focus": "影像算法 · 智能终端 · 软件开发",
+    "url": "https://hr-campus.vivo.com/",
+    "size": {
+      "employees": 40000,
+      "source": "https://www.vivo.com/en/aboutVivo/futureVivoInfo",
+      "checked": "2026-12-10"
+    },
+    "office": {
+      "address": "深圳",
+      "source": "https://career.vivo.com/jobs"
+    }
   }
 ]

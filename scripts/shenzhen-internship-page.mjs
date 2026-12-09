@@ -53,7 +53,10 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
   }
 
   const visible = jobs.filter((job) => !job.deadline || job.deadline >= todayInShenzhen());
+  const officeDistrict = employer => locations[employer.id]?.district ||
+    labels.find(label => employer.office?.address.includes(label.name))?.name || '';
   const districts = [...new Set([
+    ...employers.map(officeDistrict).filter(Boolean),
     ...visible.map((job) => job.district).filter(Boolean),
     ...Object.values(locations).map(({ district }) => district),
   ])].sort((a, b) => visible.filter(j => j.district === b).length - visible.filter(j => j.district === a).length || a.localeCompare(b, 'zh'));
@@ -67,11 +70,29 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
   };
   const options = (values) => values.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
   const keyedOptions = (values) => values.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('');
-  const employerItems = employers.map(({ id, name, aliases, type, url }) => {
-    const office = locations[id];
-    return `<li class="employer-item" data-district="${esc(office?.district || '')}" data-employer="${id}" data-name="${esc(name)}" data-company-type="${type}" data-search="${esc([name, ...aliases, office?.place].join(' '))}">
+  const sizeLabel = size => size.employees >= 100000 ? '10 万人以上'
+    : size.employees >= 10000 ? '1 万人以上' : size.employees >= 5000 ? '5000 人以上' : '1000 人以上';
+  const employerItems = employers.map(employer => {
+    const { id, name, aliases, type, url, size } = employer;
+    const office = locations[id] || employer.office;
+    const focus = employer.focus || office?.focus || '';
+    const district = officeDistrict(employer);
+    const address = employer.office?.address;
+    const evidence = employer.office?.source || size?.source;
+    return `<li class="employer-item" data-district="${esc(district)}" data-employer="${id}" data-name="${esc(name)}" data-company-type="${type}" data-search="${esc([name, ...aliases, office?.place, office?.address, focus].join(' '))}">
       <button type="button" class="select-employer">${logo(id, name)}<b>${esc(name)}</b><span></span></button>
-      <div>${office ? esc(office.district) + ' · ' : ''}${companyTypes[type]}${url ? external(url, '招聘入口') : ''}</div>
+      <div class="company-meta">${url ? external(url, '招聘入口') : ''}${esc(district || '深圳')} · ${size ? sizeLabel(size) : companyTypes[type]}</div>
+      ${focus ? `<p class="company-focus">${esc(focus)}</p>` : ''}
+      <template>
+        <div class="company-summary">
+          ${focus ? `<p>${esc(focus)}</p>` : ''}
+          ${address && address !== '深圳' ? `<p>${esc(address)}</p>` : ''}
+          <div>${url ? external(url, '招聘入口') : ''}
+          ${size ? external(size.source, sizeLabel(size)) : ''}
+          ${evidence && evidence !== size?.source ? external(evidence, '深圳依据') : ''}</div>
+          ${size?.basis ? `<p>规模依据为${esc(size.basis)}</p>` : ''}
+        </div>
+      </template>
     </li>`;
   }).join('');
 
@@ -94,7 +115,7 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
           <span>办公参考地址</span><p>${esc(address)}</p>
           <div class="location-links"><button type="button" data-locate>${icon('map-pin')}在地图中定位</button>${external(amap, '高德地图')}</div>
         </div>
-        ${metro ? `<div class="company-section metro">${icon('train')}<div>${esc(metro.station)}站 · ${esc(metro.line)}<span>${km === 0 ? '校园附近参考站' : '距参考点直线约 ' + km.toFixed(1) + ' km'}</span></div></div>` : ''}
+        ${metro ? `<div class="company-section metro">${icon('train')}<div>${esc(metro.station)}${metro.station.endsWith('站') ? '' : '站'} · ${esc(metro.line)}<span>${km === 0 ? '地图按参考站标注' : '距参考点直线约 ' + km.toFixed(1) + ' km'}</span></div></div>` : ''}
         <details class="nearby" hidden><summary>相邻参考点</summary><div></div></details>
         <button type="button" class="employer-jobs" data-show-employer-jobs>${icon('list')}<span></span></button>
         <div class="employer-actions">
@@ -202,6 +223,7 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
           <button type="button" class="back" aria-label="返回所有公司" hidden>${icon('arrow-left')}</button>
         </div>
         <div class="role-list">
+          <div class="company-context" hidden></div>
           <ul class="employer-directory" hidden>${employerItems}</ul>
           <p class="empty" hidden></p>
           <div class="role-results">${cards}</div>

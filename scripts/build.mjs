@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { employerScope } from './employer-scope.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -143,7 +144,7 @@ function reconcilePortalJobs(records, snapshots) {
   });
 }
 
-const [geo, majors, records, employers, locations, css, js, mapJs] = await Promise.all([
+const [geo, majors, allRecords, allEmployers, locations, css, js, mapJs] = await Promise.all([
   readJson(path.join(DATA_DIR, 'geo', '440300.json')),
   readJson(path.join(DATA_DIR, 'majors.json')),
   readJson(path.join(DATA_DIR, 'shenzhen-bme-internships.json')),
@@ -153,6 +154,7 @@ const [geo, majors, records, employers, locations, css, js, mapJs] = await Promi
   fs.readFile(path.join(PUBLIC_DIR, 'shenzhen-internships.js')),
   fs.readFile(path.join(PUBLIC_DIR, 'employer-map.js')),
 ]);
+const { employers, records } = employerScope(allEmployers, allRecords);
 const tracks = majors.find((major) => major.id === 'bme')?.tracks;
 if (!tracks?.length) throw new Error('缺少生医工专业方向');
 const bounds = geoBounds(geo);

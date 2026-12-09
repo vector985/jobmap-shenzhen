@@ -1,0 +1,39 @@
+{
+  "company": "anker",
+  "city": "shenzhen",
+  "portalUrl": "https://anker-in.jobs.feishu.cn/campushirecn",
+  "fetchedAt": "2026-12-09T16:36:59.235Z",
+  "checkedOn": "2026-12-10",
+  "portalTotal": 1,
+  "portalScanned": 1,
+  "complete": true,
+  "excludedUnconfirmed": 0,
+  "jobs": [
+    {
+      "externalId": "7672971515193575721",
+      "title": "agent开发实习生",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市",
+      "locationBasis": "stated",
+      "url": "https://anker-in.jobs.feishu.cn/campushirecn/position/7672971515193575721/detail",
+      "directPosting": true,
+      "education": "本科及以上",
+      "educationLevel": 2,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python"
+        ],
+        "days": 4,
+        "term": "每周至少 4 天 · 至少 3 个月"
+      }
+    }
+  ],
+  "missing": []
+}

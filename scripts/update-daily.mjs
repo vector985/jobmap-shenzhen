@@ -1,3 +1,4 @@
+import { employerScope } from './employer-scope.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -127,11 +128,12 @@ try {
 }
 
 try {
-  const [employers, records, previous] = await Promise.all([
+  const [allEmployers, allRecords, previous] = await Promise.all([
     readJson(path.join(data, 'shenzhen-bme-employers.json')),
     readJson(path.join(data, 'shenzhen-bme-internships.json')),
     optionalJson(reportFile),
   ]);
+  const { employers, records } = employerScope(allEmployers, allRecords);
   const startedAt = new Date().toISOString();
   const report = {
     startedAt,

@@ -91,5 +91,233 @@
     "focus": "生物医学工程 · 医学影像 · 智能算法",
     "metro": {"station":"深理工","line":"6号线支线","point":[113.968595,22.806378]},
     "source": "https://www.suat-sz.edu.cn/info/1590/4540.htm"
+  },
+  "pingan": {
+    "district": "福田区",
+    "point": [
+      114.054581,
+      22.534655
+    ],
+    "address": "深圳市福田区益田路5033号平安金融中心47、48、108、109、110、111、112层",
+    "place": "平安金融中心",
+    "focus": "医疗人工智能 · 健康数据 · 软件开发",
+    "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SH601318",
+    "metro": {
+      "station": "购物公园",
+      "line": "1号线",
+      "point": [
+        114.054581,
+        22.534655
+      ]
+    }
+  },
+  "honor": {
+    "district": "福田区",
+    "point": [
+      114.059415,
+      22.570459
+    ],
+    "address": "深圳市福田区中康路136号新一代产业园1栋",
+    "place": "新一代产业园",
+    "focus": "可穿戴设备 · 机器人 · 多模态算法",
+    "source": "https://www.honor.com/content/dam/honor/qa-ar/privacy/overview/pdf/%E8%8D%A3%E8%80%80%E7%BB%88%E7%AB%AFISO27701%E8%AF%81%E4%B9%A6.pdf#page=3",
+    "metro": {
+      "station": "上梅林",
+      "line": "4号线",
+      "point": [
+        114.059415,
+        22.570459
+      ]
+    }
+  },
+  "zte": {
+    "district": "南山区",
+    "point": [
+      113.944173,
+      22.538667
+    ],
+    "address": "深圳市南山区高新技术产业园科技南路中兴通讯大厦",
+    "place": "中兴通讯大厦",
+    "focus": "信号处理 · 嵌入式 · 人工智能",
+    "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ000063",
+    "metro": {
+      "station": "深大",
+      "line": "1号线",
+      "point": [
+        113.944173,
+        22.538667
+      ]
+    }
+  },
+  "insta360": {
+    "district": "宝安区",
+    "point": [
+      113.88509,
+      22.549635
+    ],
+    "address": "深圳市宝安区兴业路1100号金利通金融中心大厦2栋",
+    "place": "金利通金融中心大厦",
+    "focus": "三维重建 · 计算机视觉 · 图像算法",
+    "source": "https://wassets.insta360.com/common/0732d364afeb43539ae7ba89cd76911d/2025%E5%B9%B4%E5%B9%B4%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf#page=10",
+    "metro": {
+      "station": "宝华",
+      "line": "5号线",
+      "point": [
+        113.88509,
+        22.549635
+      ]
+    }
+  },
+  "baidu": {
+    "district": "南山区",
+    "point": [
+      113.946195,
+      22.527019
+    ],
+    "address": "深圳市南山区学府路百度国际大厦",
+    "place": "百度国际大厦",
+    "focus": "语音合成 · 人工智能 · 多模态",
+    "source": "https://baitong.baidu.com/contact.html",
+    "metro": {
+      "station": "科苑",
+      "line": "2号线",
+      "point": [
+        113.946195,
+        22.527019
+      ]
+    }
+  },
+  "transsion": {
+    "district": "南山区",
+    "point": [
+      113.943543,
+      22.580534
+    ],
+    "address": "深圳市南山区仙元路8号传音大厦",
+    "place": "传音大厦",
+    "focus": "影像算法 · 信号处理 · 嵌入式",
+    "source": "https://static.cninfo.com.cn/finalpage/2026-08-18/1225476410.PDF#page=6",
+    "metro": {
+      "station": "留仙洞",
+      "line": "5号线",
+      "point": [
+        113.943543,
+        22.580534
+      ]
+    }
+  },
+  "anker": {
+    "district": "宝安区",
+    "point": [
+      113.919013,
+      22.581822
+    ],
+    "address": "深圳市宝安区雪花科创城润智研发中心1栋",
+    "place": "雪花科创城润智研发中心",
+    "focus": "计算机视觉 · 智能硬件 · 机器人",
+    "source": "https://disc.static.szse.cn/disc/disk03/finalpage/2025-11-12/0729dfd6-9431-44ed-ac2e-4198ea879ca4.PDF#page=1",
+    "metro": {
+      "station": "兴东",
+      "line": "5号线",
+      "point": [
+        113.919013,
+        22.581822
+      ]
+    }
+  },
+  "ubtech": {
+    "district": "南山区",
+    "point": [
+      113.999666,
+      22.590097
+    ],
+    "address": "深圳市南山区学苑大道南山智园",
+    "place": "南山智园优必选",
+    "focus": "运动控制 · 人形机器人 · 视觉感知",
+    "source": "https://zhaopin.ubtrobot.com/campus",
+    "metro": {
+      "station": "塘朗",
+      "line": "5号线",
+      "point": [
+        113.999666,
+        22.590097
+      ]
+    }
+  },
+  "winner": {
+    "district": "龙华区",
+    "point": [
+      114.030865,
+      22.610815
+    ],
+    "address": "深圳市龙华区民治街道北站社区汇隆商务中心2号楼42层",
+    "place": "汇隆商务中心",
+    "focus": "医疗耗材 · 质量管理 · 注册法规",
+    "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300888",
+    "metro": {
+      "station": "深圳北站",
+      "line": "4号线",
+      "point": [
+        114.030865,
+        22.610815
+      ]
+    }
+  },
+  "bgi": {
+    "district": "盐田区",
+    "point": [
+      114.307825,
+      22.594095
+    ],
+    "address": "深圳市盐田区梅沙街道云华路9号华大时空中心B区8层",
+    "place": "华大时空中心",
+    "focus": "生物信息 · 医疗数据 · 仪器研发",
+    "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300676",
+    "metro": {
+      "station": "大梅沙",
+      "line": "8号线",
+      "point": [
+        114.307825,
+        22.594095
+      ]
+    }
+  },
+  "yhlo": {
+    "district": "龙岗区",
+    "point": [
+      114.297826,
+      22.688325
+    ],
+    "address": "深圳市龙岗区宝龙街道宝龙二路亚辉龙生物科技厂区1栋",
+    "place": "亚辉龙生物科技厂区",
+    "focus": "免疫诊断 · 医疗仪器 · 临床应用",
+    "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SH688575",
+    "metro": {
+      "station": "宝龙",
+      "line": "14号线",
+      "point": [
+        114.297826,
+        22.688325
+      ]
+    }
+  },
+  "shokz": {
+    "district": "南山区",
+    "point": [
+      113.965648,
+      22.593567
+    ],
+    "address": "深圳市南山区韶音科技研究中心（西丽湖站 B 口）",
+    "place": "韶音科技研究中心",
+    "focus": "智能穿戴 · 音频信号 · 健康算法",
+    "source": "https://www.shixiseng.com/intern/inn_hrudwiedfheh?pcm=pc_SearchList",
+    "metro": {
+      "station": "西丽湖",
+      "line": "7号线",
+      "point": [
+        113.965648,
+        22.593567
+      ]
+    }
   }
 }

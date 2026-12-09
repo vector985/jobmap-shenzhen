@@ -1,0 +1,35 @@
+{
+  "company": "bgi",
+  "city": "shenzhen",
+  "portalUrl": "https://genomics.zhiye.com/intern/jobs",
+  "fetchedAt": "2026-12-09T16:36:22.526Z",
+  "checkedOn": "2026-12-10",
+  "portalTotal": 153,
+  "portalScanned": 153,
+  "complete": true,
+  "excludedUnconfirmed": 141,
+  "jobs": [
+    {
+      "jobCode": "J28202",
+      "title": "生物信息方向实习生",
+      "family": "eng",
+      "type": "intern",
+      "status": "open",
+      "location": "广东省·深圳市",
+      "locationBasis": "stated",
+      "url": "https://genomics.zhiye.com/intern/jobs",
+      "education": "本科",
+      "educationLevel": 2,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [],
+        "term": ""
+      }
+    }
+  ],
+  "missing": []
+}

@@ -1,0 +1,67 @@
+{
+  "company": "baidu",
+  "city": "shenzhen",
+  "portalUrl": "https://talent.baidu.com/jobs/list/INTERN",
+  "fetchedAt": "2026-12-09T16:43:06.577Z",
+  "checkedOn": null,
+  "portalTotal": 3,
+  "portalScanned": 2,
+  "complete": false,
+  "excludedUnconfirmed": 0,
+  "jobs": [
+    {
+      "externalId": "f8a467f0-2a4a-4238-a21c-412408f85c2e",
+      "title": "大模型算法实习生（J99230）",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市",
+      "locationBasis": "stated",
+      "url": "https://talent.baidu.com/jobs/detail/INTERN/f8a467f0-2a4a-4238-a21c-412408f85c2e",
+      "directPosting": true,
+      "education": "未披露",
+      "educationLevel": null,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": [
+          "Python",
+          "PyTorch",
+          "TensorFlow",
+          "深度学习"
+        ],
+        "days": 3,
+        "term": "每周 3–4 天"
+      }
+    },
+    {
+      "externalId": "4487d93f-d68b-4004-9a67-d40d7274db39",
+      "title": "广告算法实习生（J99823）",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市",
+      "locationBasis": "stated",
+      "url": "https://talent.baidu.com/jobs/detail/INTERN/4487d93f-d68b-4004-9a67-d40d7274db39",
+      "directPosting": true,
+      "education": "硕士及以上",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "深度学习"
+        ],
+        "term": ""
+      }
+    }
+  ],
+  "missing": []
+}

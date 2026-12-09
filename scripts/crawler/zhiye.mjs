@@ -96,7 +96,7 @@ export async function fetchJobPage(source, { pageSize = 50, keyword = '', pageIn
       KeyWords: keyword,
       SpecialType: 0,
       PortalId: source.portalId,
-      DisplayFields: ['Category'],
+      DisplayFields: ['Category', 'LocNames', 'LocId', 'Degree', 'Location', 'WorkPlace', 'Loc'],
     }),
     signal: AbortSignal.timeout(20000),
   });
@@ -114,10 +114,12 @@ export function normalizeJob(item, source, selection) {
   const code = parseJobCode(item.JobAdName);
   const text = `${item.Require || ''}\n${item.Duty || ''}`;
   const majorInfo = parseMajorBasis({ title, duty: item.Duty, require: item.Require });
-  const edu = parseEducation(text);
+  const degree = /^(本科|硕士|博士|大专)(?:及以上)?$/.exec(item.Degree || '');
+  const edu = degree ? { display: item.Degree, level: EDU_LEVEL[degree[1]] } : parseEducation(text);
   return {
     title,
     jobCode: code,
+    ...(!code && item.JobAdId ? { externalId: String(item.JobAdId) } : {}),
     family: selection.family,
     type: selection.type,
     hiringType: hiringTypeOfCategory(item.Category),
@@ -128,6 +130,7 @@ export function normalizeJob(item, source, selection) {
     majorsBasis: majorInfo.basis,
     education: edu.display,
     educationLevel: edu.level,
+    ...(degree ? { educationBasis: 'stated' } : {}),
     location: source.locationText,
     locationBasis: 'office',
     url: source.portalUrl,

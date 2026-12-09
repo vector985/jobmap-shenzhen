@@ -1,0 +1,37 @@
+{
+  "company": "bandao",
+  "city": "shenzhen",
+  "portalUrl": "https://peninsulalaser.zhiye.com/",
+  "fetchedAt": "2026-12-09T16:34:14.194Z",
+  "checkedOn": "2026-12-10",
+  "portalTotal": 8,
+  "portalScanned": 8,
+  "complete": true,
+  "excludedUnconfirmed": 2,
+  "jobs": [
+    {
+      "jobCode": null,
+      "externalId": "390812664",
+      "title": "硬件实习生（培养制）",
+      "family": "hw",
+      "type": "intern",
+      "status": "open",
+      "location": "广东省·深圳市",
+      "locationBasis": "stated",
+      "url": "https://peninsulalaser.zhiye.com/",
+      "education": "硕士",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": [],
+        "days": 5,
+        "term": "每周 5 天 · 至少 3 个月"
+      }
+    }
+  ],
+  "missing": []
+}

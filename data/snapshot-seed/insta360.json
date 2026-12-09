@@ -1,0 +1,160 @@
+{
+  "company": "insta360",
+  "city": "shenzhen",
+  "portalUrl": "https://arashivision.jobs.feishu.cn/campus",
+  "fetchedAt": "2026-12-09T16:36:55.137Z",
+  "checkedOn": "2026-12-10",
+  "portalTotal": 6,
+  "portalScanned": 6,
+  "complete": true,
+  "excludedUnconfirmed": 0,
+  "jobs": [
+    {
+      "externalId": "7669741612285872434",
+      "title": "AI开发实习生",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市",
+      "locationBasis": "stated",
+      "url": "https://arashivision.jobs.feishu.cn/campus/position/7669741612285872434/detail",
+      "directPosting": true,
+      "education": "本科及以上",
+      "educationLevel": 2,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "C++",
+          "PyTorch",
+          "深度学习"
+        ],
+        "term": ""
+      }
+    },
+    {
+      "externalId": "7673038252794792228",
+      "title": "深度学习算法实习生-视觉感知方向",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市",
+      "locationBasis": "stated",
+      "url": "https://arashivision.jobs.feishu.cn/campus/position/7673038252794792228/detail",
+      "directPosting": true,
+      "education": "硕士及以上",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python",
+          "深度学习"
+        ],
+        "term": ""
+      }
+    },
+    {
+      "externalId": "7711549390724532543",
+      "title": "3D场景重建研究实习生",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市",
+      "locationBasis": "stated",
+      "url": "https://arashivision.jobs.feishu.cn/campus/position/7711549390724532543/detail",
+      "directPosting": true,
+      "education": "硕士",
+      "educationLevel": 3,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": [],
+        "term": ""
+      }
+    },
+    {
+      "externalId": "7658194072569923846",
+      "title": "三维重建算法实习生",
+      "family": "ai",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市",
+      "locationBasis": "stated",
+      "url": "https://arashivision.jobs.feishu.cn/campus/position/7658194072569923846/detail",
+      "directPosting": true,
+      "education": "未披露",
+      "educationLevel": null,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": false,
+        "skills": [
+          "Python",
+          "C++",
+          "PyTorch"
+        ],
+        "term": ""
+      }
+    },
+    {
+      "externalId": "7713866602755688758",
+      "title": "AI应用实习生（AIGC/Agent方向）",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市",
+      "locationBasis": "stated",
+      "url": "https://arashivision.jobs.feishu.cn/campus/position/7713866602755688758/detail",
+      "directPosting": true,
+      "education": "本科及以上",
+      "educationLevel": 2,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [
+          "Python"
+        ],
+        "term": ""
+      }
+    },
+    {
+      "externalId": "7707555867914553609",
+      "title": "AIGC数字人研发实习生",
+      "family": "eng",
+      "type": "实习",
+      "status": "open",
+      "location": "深圳市",
+      "locationBasis": "stated",
+      "url": "https://arashivision.jobs.feishu.cn/campus/position/7707555867914553609/detail",
+      "directPosting": true,
+      "education": "本科及以上",
+      "educationLevel": 2,
+      "checkedOn": "2026-12-10",
+      "lastVerifiedOn": "2026-12-10",
+      "evidence": {
+        "explicit": false,
+        "mechanicalDesign": false,
+        "verifiedMinimum": true,
+        "skills": [],
+        "days": 4,
+        "term": "每周至少 4 天"
+      }
+    }
+  ],
+  "missing": []
+}
