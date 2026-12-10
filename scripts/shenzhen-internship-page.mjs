@@ -183,12 +183,23 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
   }).join('');
 
   const workspace = `<main class="workspace" aria-label="深圳生医工实习地图"${preview ? ' inert' : ''}>
-    <div class="map-head">
-      <div class="district-chips surface" role="group" aria-label="区域"><span>区域</span>${quickDistricts}</div>
+    <header class="app-bar">
+      <div class="brand">${brandMark}<b lang="en">JOBMAP</b><h1>深圳生医工实习地图</h1></div>
+      <nav class="app-nav" aria-label="实习地图导航">
+        <div class="views" role="group" aria-label="浏览方式">
+          <button type="button" data-view="jobs" aria-pressed="true">${icon('briefcase')}全部岗位</button>
+          <button type="button" data-view="companies" aria-pressed="false">${icon('building')}公司</button>
+          <button type="button" data-view="saved" aria-pressed="false">${icon('bookmark')}收藏</button>
+        </div>
+        <button class="mobile-switch" type="button">${icon('map')}${icon('list')}<span class="switch-map">地图</span><span class="switch-list">返回列表</span></button>
+      </nav>
       <details class="personal">
         <summary class="surface"><i>${icon('user')}</i>我的地图${icon('chevron-down')}</summary>
         <div class="surface menu"><button type="button" data-saved>${icon('bookmark')}我的收藏 <span></span></button><button type="button" data-resume>${icon('file-search')}简历匹配</button>${member ? '<button type="button" data-logout>退出登录</button>' : ''}</div>
       </details>
+    </header>
+    <div class="map-head">
+      <div class="district-chips surface" role="group" aria-label="区域"><span>${icon('map-pin')}区域</span>${quickDistricts}</div>
     </div>
     <div class="map-pane">
       <div class="map-stage">
@@ -207,13 +218,7 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
     </div>
     <section class="search-pane" aria-labelledby="results-title">
       <form class="filters surface" role="search">
-        <div class="brand">${brandMark}<h1>深圳生医工实习地图</h1><b lang="en">JOBMAP</b></div>
-        <div class="views" role="group" aria-label="浏览方式">
-          <button type="button" data-view="jobs" aria-pressed="true">全部岗位</button>
-          <button type="button" data-view="companies" aria-pressed="false">公司</button>
-          <button type="button" data-view="saved" aria-pressed="false">收藏</button>
-        </div>
-        <label class="search-box">${icon('search')}<input name="q" type="search" placeholder="公司、岗位或技能" aria-label="搜索公司、岗位或技能"></label>
+        <label class="search-box">${icon('search')}<input name="q" type="search" placeholder="搜索公司、岗位或技能" aria-label="搜索公司、岗位或技能" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label>
         <div class="search-toolbar">
           <button class="filter-toggle" type="button" aria-expanded="false" aria-controls="job-filters" hidden>${icon('adjustments-horizontal')}筛选<span class="filter-count" hidden></span></button>
           <button type="button" data-resume>用简历找相近岗位${icon('arrow-up-right')}</button>
@@ -237,7 +242,7 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
         <button class="sheet-grip" type="button" aria-label="调整岗位列表高度"></button>
         <div class="result-head">
           <div class="result-company" hidden></div>
-          <h2 id="results-title" tabindex="-1" aria-live="polite">${visible.length} 条公开岗位</h2>
+          <h2 id="results-title" tabindex="-1" aria-live="polite"><strong class="result-number">${visible.length}</strong> <span class="result-label">条公开岗位</span></h2>
           <select class="result-sort" aria-label="岗位排序" hidden><option value="">专业匹配优先</option><option value="new">最近新增</option><option value="pay">薪资下限 ↓（分单位）</option><option value="deadline">截止日期优先</option><option value="checked">最近核查优先</option></select>
           <button type="button" class="back" aria-label="返回所有公司" hidden>${icon('arrow-left')}</button>
         </div>
@@ -250,7 +255,6 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
         </div>
       </section>
     </section>
-    <button class="mobile-switch" type="button">${icon('map')}${icon('list')}<span class="switch-map">地图</span><span class="switch-list">岗位列表</span></button>
 </main>
 <dialog class="role-detail" aria-labelledby="detail-title"><div class="detail-head"><div><p class="detail-org"></p><h2 id="detail-title"></h2></div><form method="dialog"><button type="submit" aria-label="关闭岗位详情">${icon('x')}</button></form></div><div class="detail-content"></div></dialog>
 <dialog class="resume" aria-labelledby="resume-title">
@@ -276,7 +280,7 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
 ${preview ? `<aside class="guest-access" data-origin="${esc(preview.origin)}" data-edition="${preview.edition}" data-prefix="${prefix}" data-app="${assets.bmeJs}">
   <div class="visually-hidden"><h1>深圳生医工实习地图预览</h1><p>${visible.length} 条公开岗位</p><ul>${previewJobs.map(job => '<li>' + esc(job.org + ' · ' + job.title) + '</li>').join('')}</ul></div>
   <button class="guest-cover" tabindex="-1" aria-hidden="true" type="button"></button>
-  <button class="guest-login surface" type="button" aria-haspopup="dialog">${icon('user')} 微信登录</button>
+  <button class="guest-login surface" type="button" aria-label="微信登录" aria-haspopup="dialog">${icon('user')}<span><span class="login-provider">微信</span>登录</span></button>
   <dialog class="login-panel" aria-labelledby="login-title"><div class="detail-head"><h2 id="login-title">微信登录</h2><form method="dialog"><button aria-label="关闭登录">${icon('x')}</button></form></div>
     <div class="login-body">${preview.qr ? `<img class="account-qr" src="${esc(preview.qr)}" alt="用微信扫描此二维码关注公众号">` : ''}
     <p>${preview.qr ? '微信扫码关注公众号，在对话框发送“登录”。' : '公众号二维码准备中，当前可预览地图。'}</p>

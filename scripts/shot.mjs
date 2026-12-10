@@ -24,12 +24,14 @@ try {
     const click = selector => el(selector).first().click();
     const count = () => el('.role-card:visible').count();
     const online = new URL(base).hostname.endsWith('github.io');
-    if (online) await el('[data-basemap="amap"]').waitFor({ timeout: 18000 });
+    if (online) await el('[data-basemap="amap"]').waitFor({ state: 'attached', timeout: 18000 });
     await el('.open-role:visible').first().waitFor();
     const initial = await count();
     assert(initial > 0);
     await shot('home');
     const query = el('[name=q]');
+    await page.keyboard.press('/');
+    assert(await query.evaluate(input => input === document.activeElement));
     const explicit = await el('.role-card[data-fit=explicit]').evaluateAll(rows => rows.map(row => row.id));
     assert(explicit.length > 0);
     for (const keyword of ['BME', '生医工', '生物医学工程']) {
@@ -103,6 +105,7 @@ try {
     await click('.back');
     await click('[data-view=jobs]');
     if (name === 'mobile') await click('.mobile-switch');
+    if (online) await el('[data-basemap="amap"]').waitFor();
     await el('.employer-marker:not([hidden]) button:visible').first().waitFor();
     const cluster = el('.cluster-head button:visible');
     if (await cluster.count()) {

@@ -24,7 +24,7 @@ const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Sha
 const workspace = document.querySelector('.workspace');
 const menu = document.querySelector('.personal');
 const savedMenu = menu.querySelector('[data-saved]');
-const views = [...form.querySelectorAll('[data-view]')];
+const views = [...workspace.querySelectorAll('.views [data-view]')];
 const back = document.querySelector('.back');
 const companyHead = document.querySelector('.result-company');
 const context = document.querySelector('.company-context');
@@ -185,7 +185,9 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
   if (company) context.replaceChildren(company.querySelector('template').content.cloneNode(true));
   if (company) companyHead.replaceChildren(company.querySelector('.logo').cloneNode(true), company.querySelector('b').cloneNode(true));
   const institutions = employers.filter(item => !item.hidden && ['university', 'institute'].includes(item.dataset.companyType)).length;
-  results.textContent = showDirectory ? (counts.size - institutions) + ' 家千人企业' + (institutions ? ' · ' + institutions + ' 家高校及院所' : '') : total + (cityOnly ? ' 条仅注明深圳' : view === 'saved' ? ' 条收藏岗位' : ' 条公开岗位');
+  results.querySelector('.result-number').textContent = showDirectory ? counts.size - institutions : total;
+  results.querySelector('.result-label').textContent = showDirectory ? '家千人企业' + (institutions ? ' · ' + institutions + ' 家高校及院所' : '') :
+    (cityOnly ? '条仅注明深圳' : view === 'saved' ? '条收藏岗位' : '条公开岗位');
   sort.hidden = showDirectory || Boolean(company) || total < 2;
   sort.options[0].textContent = skills.length ? '简历匹配优先' : '专业匹配优先';
   empty.hidden = showDirectory ? counts.size > 0 : total > 0;
@@ -254,6 +256,13 @@ function showFilters(open) {
 showFilters(false);
 filterToggle.hidden = false;
 filterToggle.onclick = () => showFilters(!filterPanel.open);
+document.addEventListener('keydown', event => {
+  if (event.key !== '/' || !(event.target instanceof Element) || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+      event.target.isContentEditable || event.target.closest('input, textarea, select') || document.querySelector('dialog[open]')) return;
+  event.preventDefault();
+  workspace.classList.remove('mobile-map');
+  q.focus();
+});
 filterPanel.onclose = () => filterToggle.setAttribute('aria-expanded', String(filterPanel.open));
 filterPanel.querySelector('[data-close-filters]').onclick = () => showFilters(false);
 filterPanel.querySelector('[data-apply-filters]').onclick = () => { showFilters(false); results.focus(); };

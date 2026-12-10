@@ -51,6 +51,10 @@ function setupEmployerMap(showJobs) {
   const popover = stage.querySelector('.employer-popover');
   const closeButton = popover.querySelector('.close-employer');
   const info = popover.querySelector('.employer-info');
+  const districtBar = document.querySelector('.map-head');
+  const searchPane = document.querySelector('.search-pane');
+  const filterBadge = stage.parentElement.querySelector('.map-filters');
+  const mapKey = stage.parentElement.querySelector('.map-key');
   const markers = [...stage.querySelectorAll('.employer-marker')].map((element) => ({
     element,
     data: element.dataset,
@@ -148,15 +152,13 @@ function setupEmployerMap(showJobs) {
     }
 
     labels.sort((a, b) => Number(b.marker === openMarker) - Number(a.marker === openMarker));
-    const reserved = tools.getBoundingClientRect();
     const occupied = labels.map(({ x, y }) => ({ left: x - 6, right: x + 6, top: y - 6, bottom: y + 6 }));
-    occupied.push({
-      left: reserved.left - frame.left - 4, right: reserved.right - frame.left + 4,
-      top: reserved.top - frame.top - 4, bottom: reserved.bottom - frame.top + 4,
-    });
-    if (!popover.hidden) occupied.push(popover.getBoundingClientRect());
-    const filterBadge = document.querySelector('.map-filters');
-    if (filterBadge.offsetWidth) occupied.push(filterBadge.getBoundingClientRect());
+    for (const control of [tools, popover, filterBadge, mapKey]) {
+      if (!control.offsetWidth || getComputedStyle(control).visibility === 'hidden') continue;
+      const rect = control.getBoundingClientRect();
+      occupied.push({ left: rect.left - frame.left, right: rect.right - frame.left,
+        top: rect.top - frame.top, bottom: rect.bottom - frame.top });
+    }
     if (amap) occupied.push({ left: 0, right: frame.width, top: frame.height - 24, bottom: frame.height });
     const gap = 4;
     for (const { marker, x, y, w, h } of labels) {
@@ -201,10 +203,13 @@ function setupEmployerMap(showJobs) {
   // Keep the geographic centre in the visible area between the floating panels.
   function mapRect(focus = false) {
     const compact = matchMedia('(max-width: 760px)').matches;
-    const left = compact ? 4 : document.querySelector('.search-pane').getBoundingClientRect().right + 6;
-    const right = stage.clientWidth - (focus && !compact ? popover.offsetWidth + 22 : 6);
-    const bottom = stage.clientHeight - (compact ? 64 + (focus ? popover.offsetHeight + 8 : 0) : 36);
-    return { left, right, top: 64, bottom };
+    const frame = stage.getBoundingClientRect();
+    const left = compact ? 4 : Math.max(4, searchPane.getBoundingClientRect().right - frame.left + 6);
+    const top = Math.max(8, districtBar.getBoundingClientRect().bottom - frame.top + 8);
+    const popup = focus && !popover.hidden ? popover.getBoundingClientRect() : null;
+    const right = popup && !compact ? popup.left - frame.left - 8 : frame.width - 6;
+    const bottom = popup && compact ? popup.top - frame.top - 8 : frame.height - (amap ? 26 : 10);
+    return { left, right, top, bottom };
   }
 
   function fit(list, focus = false, requestedZoom) {

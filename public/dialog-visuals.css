@@ -1,0 +1,138 @@
+/* Dialogs share a light reading surface, an ink header and a blue action. */
+.role-detail, .resume, .login-panel, .cluster-menu, .filter-sheet {
+  --dialog-ink: #132540;
+  --dialog-muted: #50627a;
+  --dialog-line: #d7e1ed;
+  --dialog-control: #f5f8fd;
+  --dialog-action: #1559d2;
+  color: var(--dialog-ink);
+  background: #fff;
+  border: 1px solid #b9c9dc;
+  border-radius: 14px;
+  box-shadow: 0 16px 42px #112a4a26, 0 3px 10px #112a4a12;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.role-detail::backdrop, .resume::backdrop, .login-panel::backdrop, .cluster-menu::backdrop, .filter-sheet::backdrop {
+  background: rgb(15 32 55 / 43%);
+}
+.detail-head {
+  align-items: center;
+  padding: 17px 21px;
+  color: #f7fbff;
+  background: linear-gradient(112deg, #152940, #1c395a);
+  border-bottom: 2px solid #588bd9;
+}
+.detail-head > div { min-width: 0; }
+.detail-head h2 { font-size: clamp(18px, 2vw, 22px); line-height: 1.32; overflow-wrap: anywhere; }
+.detail-org { color: #c7dcff; line-height: 1.5; }
+.detail-head button {
+  flex: none;
+  color: #eaf3ff;
+  background: #ffffff0d;
+  border: 1px solid #7690aa;
+  border-radius: 8px;
+}
+.detail-head button:focus-visible { outline: 2px solid #b8daff; }
+
+.sheet-head { padding-bottom: 10px; border-bottom: 1px solid var(--dialog-line); }
+.sheet-head button, .sheet-actions [data-reset-sheet], .return-preview, .detail-actions > button {
+  background: #fff;
+  border: 1px solid var(--dialog-line);
+  border-radius: 8px;
+  color: var(--dialog-ink);
+}
+.filter-grid { gap: 10px 12px; }
+.filter-grid label, .otp-form label { color: var(--dialog-muted); font-weight: 700; }
+.filter-grid select, .otp-form input, .resume textarea {
+  background-color: var(--dialog-control);
+  color: var(--dialog-ink);
+  border: 1px solid #bdcddd;
+  border-radius: 8px;
+}
+.filter-grid select { padding-inline: 8px; }
+.filter-grid select:has(option:checked:not([value=""])) {
+  border-color: #7099db;
+  background-color: #ecf3ff;
+  color: #18488f;
+}
+.filter-grid select:focus-visible, .otp-form input:focus-visible, .resume textarea:focus-visible {
+  outline: 2px solid var(--dialog-action);
+  outline-offset: 2px;
+}
+.sheet-actions, .detail-actions { padding-top: 13px; border-top: 1px solid var(--dialog-line); }
+.sheet-actions [data-apply-filters], .detail-actions .apply-link, .resume-form .apply-link, .otp-form .apply-link {
+  color: #fff;
+  background: var(--dialog-action);
+  border: 1px solid #124db6;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.role-detail .copy-ref, .role-detail .detail-location, .role-detail .evidence-link, .role-detail .role-pay {
+  color: #154fbb;
+}
+.detail-content dl { grid-template-columns: max-content minmax(0, 1fr); gap: 10px 16px; }
+.detail-content dt { color: var(--dialog-muted); }
+.detail-summary { padding: 9px 12px; background: var(--dialog-control); border-inline-start: 2px solid #7a9fda; }
+.detail-skills span { background: #f1f6ff; color: #29517e; border-color: #d1dfee; border-radius: 5px; }
+.detail-actions > button[aria-pressed=true] { background: #e9f2ff; color: #164faa; border-color: #9ab7df; }
+.copy-status:not(:empty) { color: #244d80; overflow-wrap: anywhere; }
+.cluster-menu > button { color: var(--dialog-ink); padding-block: 12px; border-color: var(--dialog-line); }
+.cluster-menu > button span { color: var(--dialog-muted); }
+.cluster-menu > button .monogram { color: white; margin: 0; }
+.cluster-menu > button > .logo { flex-shrink: 0; }
+.account-qr { border: 1px solid var(--dialog-line); border-radius: 10px; padding: 5px; background: #fff; }
+.otp-form input { min-height: 44px; font-variant-numeric: tabular-nums; letter-spacing: .11em; }
+.otp-form input::placeholder { letter-spacing: normal; }
+.login-body .login-message { color: #944400; }
+.login-body p { overflow-wrap: anywhere; }
+.otp-form .apply-link, .resume-form .apply-link { padding: 10px 18px; }
+.otp-form .apply-link:disabled { opacity: .65; cursor: wait; }
+
+@media (hover: hover) {
+  .detail-head button:hover { color: white; background: #ffffff25; }
+  .sheet-head button:hover, .sheet-actions [data-reset-sheet]:hover, .detail-actions > button:hover,
+  .return-preview:hover, .cluster-menu > button:hover { color: #124ba9; background: #edf4ff; }
+  .sheet-actions [data-apply-filters]:hover, .detail-actions .apply-link:hover,
+  .otp-form .apply-link:hover, .resume-form .apply-link:hover { color: white; background: #104ab1; }
+}
+
+@media (min-width: 761px) {
+  .filter-sheet {
+    top: calc(var(--bar-height, 56px) + 64px);
+    max-height: calc(100dvh - var(--bar-height, 56px) - 76px);
+  }
+}
+@media (max-width: 760px) {
+  .filter-sheet { max-width: none; border-radius: 14px 14px 0 0; }
+  .sheet-actions button, .detail-head button, .sheet-head button, .detail-actions > *,
+  .resume-form .apply-link, .login-body button { min-height: 44px; }
+  .detail-head button, .sheet-head button { min-width: 44px; }
+  .detail-head { padding: 12px 15px; }
+  .detail-content, .login-body, .resume-form { padding: 15px; }
+  .detail-content dl { gap: 8px 12px; }
+  .detail-actions .apply-link { align-content: center; }
+}
+@media (max-width: 760px) and (max-height: 540px) {
+  .filter-sheet { max-height: 84dvh; }
+}
+@media (max-height: 540px) {
+  .resume textarea { height: 94px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.role-detail, .resume, .login-panel, .cluster-menu, .filter-sheet)[open] {
+    animation: jobmap-dialog-enter 165ms cubic-bezier(.2,.75,.3,1);
+  }
+  :is(.role-detail, .resume, .login-panel, .cluster-menu, .filter-sheet)[open]::backdrop {
+    animation: jobmap-backdrop-enter 160ms ease-out;
+  }
+  .detail-actions > *, .sheet-actions button, .detail-head button, .filter-grid select,
+  .resume-form .apply-link, .return-preview, .otp-form .apply-link, .cluster-menu > button {
+    transition: background-color 130ms ease-out, border-color 130ms ease-out, color 130ms ease-out;
+  }
+  @keyframes jobmap-dialog-enter {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes jobmap-backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+}

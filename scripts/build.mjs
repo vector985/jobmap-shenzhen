@@ -146,16 +146,18 @@ function reconcilePortalJobs(records, snapshots) {
   });
 }
 
-const [geo, majors, allRecords, allEmployers, locations, css, js, mapJs] = await Promise.all([
+const [geo, majors, allRecords, allEmployers, locations, styles, js, mapJs] = await Promise.all([
   readJson(path.join(DATA_DIR, 'geo', '440300.json')),
   readJson(path.join(DATA_DIR, 'majors.json')),
   readJson(path.join(DATA_DIR, 'shenzhen-bme-internships.json')),
   readJson(path.join(DATA_DIR, 'shenzhen-bme-employers.json')),
   readJson(path.join(DATA_DIR, 'shenzhen-employer-locations.json')),
-  fs.readFile(path.join(PUBLIC_DIR, 'shenzhen-internships.css')),
+  Promise.all(['shenzhen-internships.css', 'map-visuals.css', 'dialog-visuals.css'].map(name =>
+    fs.readFile(path.join(PUBLIC_DIR, name), 'utf8'))),
   fs.readFile(path.join(PUBLIC_DIR, 'shenzhen-internships.js')),
   fs.readFile(path.join(PUBLIC_DIR, 'employer-map.js')),
 ]);
+const css = styles.join('\n');
 const { employers, records } = employerScope(allEmployers, allRecords);
 const tracks = majors.find((major) => major.id === 'bme')?.tracks;
 if (!tracks?.length) throw new Error('缺少生医工专业方向');
@@ -205,7 +207,7 @@ if ((amapKey || serviceHost) && !amap) console.warn('高德配置不完整或格
 const logoDir = path.join(DATA_DIR, 'employer-logos');
 const logos = new Map((await fs.readdir(logoDir)).filter((file) => /\.(png|ico)$/.test(file)).map((file) => [file.split('.')[0], file]));
 const iconsDir = path.join(ROOT, 'node_modules', '@tabler', 'icons');
-const iconNames = ['x', 'search', 'adjustments-horizontal', 'arrow-up-right', 'arrow-left', 'chevron-down', 'plus', 'minus', 'rotate-2', 'bookmark', 'map-pin', 'map', 'list', 'train', 'user', 'current-location', 'building', 'file-search'];
+const iconNames = ['x', 'search', 'adjustments-horizontal', 'arrow-up-right', 'arrow-left', 'chevron-down', 'plus', 'minus', 'rotate-2', 'bookmark', 'map-pin', 'map', 'list', 'train', 'user', 'current-location', 'building', 'file-search', 'briefcase'];
 const icons = new Map(await Promise.all(iconNames.map(async (name) => {
   const svg = await fs.readFile(path.join(iconsDir, 'icons', 'outline', name + '.svg'), 'utf8');
   return [name, svg.trim().replace('<svg', '<svg aria-hidden="true"').replace(/\s+/g, ' ')];

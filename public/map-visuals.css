@@ -1,0 +1,191 @@
+/* Only the fallback map carries a coordinate grid. AMap supplies its own cartography. */
+.map-stage:not([data-basemap="amap"]) {
+  background-color: #edf2f7;
+  background-image: radial-gradient(circle, #8ba3bb55 .8px, transparent 1px);
+  background-size: 20px 20px;
+}
+.map-pane .district-map { left: 2%; width: 96%; }
+.district { fill: #dce7ef; stroke: #acbfce; stroke-width: 1.1; }
+.district:nth-child(3n + 2) { fill: #e1ebf2; }
+.district:nth-child(3n) { fill: #d6e3ed; }
+.map-label {
+  fill: #516a7c;
+  paint-order: stroke;
+  stroke: #eaf1f5;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  letter-spacing: .06em;
+}
+
+/* Transforms of the dot, leader and button are reserved for geographic placement. */
+.employer-marker { color: #245fc5; }
+.employer-marker .marker-dot {
+  width: 9px;
+  height: 9px;
+  border: 2px solid white;
+  background: #2467d4;
+  box-shadow: 0 0 0 1px #3875c3, 0 1px 4px #203e792a;
+}
+.employer-marker .marker-line { background: #4c76a9; opacity: .72; }
+.employer-marker button {
+  height: 29px;
+  padding: 0 6px;
+  gap: 4px;
+  border: 1px solid #adbed1;
+  border-radius: 7px;
+  background: #fffffff5;
+  box-shadow: 0 1px 3px #132f4c1c;
+  color: #1b344c;
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: none;
+}
+.employer-marker .logo { width: 16px; height: 16px; border-radius: 3px; }
+.employer-marker .pin-count {
+  border: 0;
+  border-radius: 4px;
+  background: #eaf1fc;
+  color: #245491;
+  box-shadow: none;
+  font: bold 12px/18px "Times New Roman", "FangSong", "仿宋", "STFangsong", serif;
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+}
+.employer-marker.cluster-head button { border-color: #87a7cb; }
+.employer-marker.cluster-head .pin-count { background: #203f65; color: white; }
+.employer-marker[data-count="0"]:not(.cluster-head) button { border-color: #c2cbd4; color: #536677; }
+.employer-marker[data-count="0"] .marker-dot { background: white; border-color: #688297; box-shadow: none; }
+.employer-marker:hover .marker-dot {
+  color: #2467d4;
+  background: #2467d4;
+  box-shadow: 0 0 0 2px #dbe9ff;
+}
+.employer-marker.employer-selected button,
+.employer-marker:focus-within button {
+  background: #173e80;
+  color: white;
+  border-color: #10336c;
+  box-shadow: 0 2px 6px #203d6e33;
+}
+.employer-marker.employer-selected .pin-count { background: white; color: #15478b; }
+.employer-marker.employer-selected .marker-dot {
+  width: 12px;
+  height: 12px;
+  background: #1d65df;
+  border-color: white;
+  box-shadow: 0 0 0 2px #1d65df;
+}
+.employer-selected .marker-dot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 1px solid #286bdf;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+@media (hover: hover) {
+  .employer-marker:not(.employer-selected) button:hover {
+    background: #edf4ff;
+    border-color: #366fbf;
+    color: #163e78;
+    box-shadow: 0 2px 7px #1b416329;
+  }
+}
+.map-tools {
+  left: auto;
+  right: var(--edge);
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  background: #fffffff7;
+  box-shadow: 0 4px 14px #182e4b15;
+}
+.map-tools button { color: #2d4862; border-radius: 6px; }
+.map-tools button:last-child { border-top-color: #dce5ed; border-radius: 0 0 6px 6px; }
+.map-tools button:hover:enabled { color: #124f9e; background: #e9f2ff; }
+.map-tools button:disabled { opacity: .36; }
+.map-key {
+  left: 12px;
+  bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  background: #fffffff2;
+  border: 1px solid #c4d1dd;
+  border-radius: 6px;
+  color: #324b63;
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.map-key::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2366cf;
+  box-shadow: 0 0 0 2px #dbe8fc;
+}
+
+.employer-popover {
+  --card-inset: 17px;
+  padding: var(--card-inset);
+  border: 1px solid #b9cadd;
+  border-radius: 12px;
+  box-shadow: 0 12px 38px #15335526, 0 2px 5px #15335512;
+}
+.employer-info h3 {
+  margin: calc(-1 * var(--card-inset)) calc(-1 * var(--card-inset)) 0;
+  padding: 14px 50px 14px var(--card-inset);
+  min-height: 60px;
+  background: linear-gradient(112deg, #142b49, #22456b);
+  color: white;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.employer-info h3 .logo { width: 31px; height: 31px; border: 1px solid #ffffff60; border-radius: 6px; }
+.employer-popover .close-employer {
+  top: 14px;
+  right: 12px;
+  color: #e2effc;
+  background: #ffffff0e;
+  border: 1px solid #ffffff47;
+  border-radius: 6px;
+}
+.employer-popover .close-employer:hover { background: #ffffff24; color: white; }
+.employer-focus { color: #40576b; }
+.company-section { border-color: #dce4ed; }
+.location-links, .nearby button:hover { color: #1a59ad; }
+.metro > .icon { color: #37689e; }
+.employer-info .employer-jobs,
+.employer-jobs[hidden] + .employer-actions a:first-child {
+  background: #184e9d;
+  color: white;
+  border: 1px solid #174991;
+  border-radius: 7px;
+}
+.employer-info .employer-jobs:hover,
+.employer-jobs[hidden] + .employer-actions a:first-child:hover { background: #133d7d; }
+.employer-actions a { border-radius: 7px; }
+.cluster-menu > button:hover { background: #edf4fc; color: #173f77; }
+.cluster-menu > button .logo { margin-left: 0; }
+@media (max-width: 760px) {
+  .employer-popover { --card-inset: 13px; bottom: 30px; max-height: min(52%, 400px); }
+  .employer-marker button { height: 30px; padding-inline: 5px; }
+}
+@keyframes map-acquire {
+  from { transform: scale(.65); opacity: .7; }
+  to { transform: scale(2.1); opacity: 0; }
+}
+@keyframes map-panel-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-tools button, .employer-marker button, .employer-popover button, .employer-actions a {
+    transition: color 130ms ease, background-color 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
+  }
+  .employer-selected .marker-dot::after { animation: map-acquire 460ms ease-out; }
+  .employer-popover:not([hidden]) { animation: map-panel-in 160ms ease-out; }
+}
