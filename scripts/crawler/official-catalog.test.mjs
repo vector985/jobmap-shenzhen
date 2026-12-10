@@ -1,3 +1,6 @@
+import { jobIndex } from '../job-index.mjs';
+import { readablePage, postingState, transientStatus } from './health.mjs';
+import { statedPay } from './internship-terms.mjs';
 import { readFileSync } from 'node:fs';
 import { employerScope } from '../employer-scope.mjs';
 import { honorRows, readDetailText } from './public-browser.mjs';
@@ -204,4 +207,47 @@ test('internship tables and detail pages require role-level evidence', () => {
   assert.equal(readDetailText(text.replace('深圳', '北京'), url), null);
   assert.equal(readDetailText(text.replace('投递', ''), url), null);
   assert.equal(readDetailText(text + '\n职位已下线', url).status, 'closed');
+});
+
+test('all professional search aliases retrieve explicit evidence without inflating resume scores', () => {
+  const index = jobIndex({ title: '健康算法', fit: '原文列出生物医学工程', skills: ['ECG'] },
+    { name: 'OPPO', aliases: [], type: 'tech' }, '医学影像与信号');
+  assert.equal(index.fit, 'explicit');
+  for (const term of ['生物医学工程', '生医工', 'bme', '心电信号', 'ecg', '医学图像']) assert(index.search.includes(term));
+  assert(!index.skillText.includes('生物医学工程'));
+  assert.equal(jobIndex({ title: '机器人硬件工程师', track: 'device' },
+    { name: '甲', aliases: [], type: 'tech' }, '器械软硬件研发').fit, 'related');
+});
+
+test('salary evidence is unit-specific and does not treat a reimbursement as pay', () => {
+  assert.equal(formatPay(statedPay('实习薪资：150–200元/天')), '150–200 元/天');
+  assert.equal(formatPay(statedPay('工资：3500 元/月')), '3500 元/月');
+  assert.equal(statedPay('餐补30元/天，薪资面议'), undefined);
+  assert.equal(statedPay('薪资：300元/天以上'), undefined);
+});
+
+test('a closed page overrides deadline, old buttons and unrelated links', () => {
+  assert.equal(postingState(200, '当前职位已删除 立即投递', 'apply-link-visible'), 'closed');
+  assert.equal(postingState(503, '', 'apply-link-visible'), 'unknown');
+  assert.equal(postingState(404, '', 'closed'), 'closed');
+  assert.equal(postingState(200, '投个简历', 'closed'), 'apply-link-visible');
+  assert.equal(readablePage({status:200, body:'拦截时间：本次事件ID'}), false);
+  assert(transientStatus(503) && !transientStatus(403) && !transientStatus(429));
+});
+
+test('first seen survives rechecking, compact evidence and a narrow medical classification', () => {
+  const original = { jobCode: 'J10', title:'机器人运动规划与控制工程师', type:'实习',
+    locationBasis: 'stated', location: '深圳市', url:'https://example.test/',
+    status:'open', requireText:'自动化专业，需熟悉 Python，实习周期3个月。日薪200元/天' };
+  const first = mergeSnapshot([], [original], {today:'2026-11-02', complete:true});
+  const second = mergeSnapshot(first, [original], {today:'2026-12-10', complete:true});
+  const snapshot = compactSnapshot({company:'example', city:'shenzhen', jobs:second});
+  const [job] = discoveredPilotJobs([{catalog:'example', id:'example', type:'tech', aliases:[]}],
+    new Map([['example',snapshot]]), [], []);
+  assert.equal(job.firstSeen, '2026-11-02');
+  assert.equal(job.checked, '2026-12-10');
+  assert.equal(job.track, 'device');
+  assert.equal(job.term, '3 个月');
+  assert(job.requirements.includes('自动化'));
+  assert.equal(job.pay.min, 200);
 });

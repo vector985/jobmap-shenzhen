@@ -1,4 +1,32 @@
 {
+  "oppo": {
+    "district": "南山区", "point": [113.8969, 22.531],
+    "address": "南山区枢纽大街66号前海周大福金融大厦", "place": "前海周大福金融大厦",
+    "focus": "睡眠算法 · 生理信号 · 健康穿戴", "reference": "睡眠算法岗 · 楼宇附近",
+    "metro": {"station":"桂湾","line":"5号线","point":[113.897944,22.532358]},
+    "source": "https://www.shixiseng.com/intern/inn_36227hppputs?pcm=pc_SearchList"
+  },
+  "edan": {
+    "district": "坪山区", "point": [114.370956, 22.745384],
+    "address": "坪山区坑梓街道金沙社区金辉路15号", "place": "理邦科技园",
+    "focus": "心电信号 · 超声影像 · 医疗人工智能",
+    "metro": {"station":"坑梓","line":"14号线","point":[114.370956,22.745384]},
+    "source": "https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code=SZ300206"
+  },
+  "bandao": {
+    "district": "宝安区", "point": [113.919013, 22.581822],
+    "address": "宝安区留仙三路长丰工业园F2栋", "place": "深圳半岛医疗集团",
+    "focus": "医疗器械 · 嵌入式研发 · 硬件测试",
+    "metro": {"station":"兴东","line":"5号线","point":[113.919013,22.581822]},
+    "source": "https://www.peninsula-med.com/about.html"
+  },
+  "xiaomi": {
+    "district": "南山区", "point": [113.943503, 22.518172],
+    "address": "南山区后海中心区小米国际总部项目", "place": "小米国际总部",
+    "focus": "智能终端 · 安卓开发 · 可穿戴设备", "reference": "总部项目参考地址",
+    "metro": {"station":"后海","line":"2 / 11 / 13号线","point":[113.943503,22.518172]},
+    "source": "https://www.szdesigncenter.com/media/1/20201222183226%E9%99%84%E4%BB%B61%E6%8B%9B%E6%A0%87%E6%96%87%E4%BB%B6-%E5%B0%8F%E7%B1%B3%E9%9B%86%E5%9B%A2%E5%9B%BD%E9%99%85%E6%80%BB%E9%83%A8.pdf#page=12"
+  },
   "mindray": {
     "district": "南山区", "point": [113.956, 22.538],
     "address": "深圳市南山区科技南十二路迈瑞大厦", "place": "迈瑞大厦",

@@ -185,7 +185,17 @@ for (const source of sources) {
     const read = adapters[source.kind];
     if (!read) throw new Error(`未知来源类型：${source.kind}`);
     const previous = await readOfficialSnapshot(DATA, source.id);
-    const scan = await read(source);
+    let scan;
+    try {
+      scan = await read(source);
+    } catch (error) {
+      // Do not retry access restrictions, throttling or invalid data.
+      if (!['moka', 'notice'].includes(source.kind) ||
+          !(transientNetworkError(error) || /HTTP (?:408|500|502|503|504)\b/.test(error.message))) throw error;
+      console.log(source.id + ' · 临时错误，退避后重试一次');
+      await politeDelay(new URL(source.portalUrl).host, 3500);
+      scan = await read(source);
+    }
     if (!scan.complete && !scan.jobs.length) throw new Error('来源未完整读取且没有可入库记录');
     const jobs = mergeSnapshot(previous?.jobs || [], scan.jobs, {
       complete: scan.complete,

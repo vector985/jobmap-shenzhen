@@ -96,7 +96,7 @@ export async function fetchJobPage(source, { pageSize = 50, keyword = '', pageIn
       KeyWords: keyword,
       SpecialType: 0,
       PortalId: source.portalId,
-      DisplayFields: ['Category', 'LocNames', 'LocId', 'Degree', 'Location', 'WorkPlace', 'Loc'],
+      DisplayFields: ['Category', 'LocNames', 'LocId', 'Degree', 'Location', 'WorkPlace', 'Loc', 'Require', 'Duty', 'EndTime'],
     }),
     signal: AbortSignal.timeout(20000),
   });
@@ -124,6 +124,8 @@ export function normalizeJob(item, source, selection) {
     type: selection.type,
     hiringType: hiringTypeOfCategory(item.Category),
     category: item.Category || '',
+    ...(/^20\d\d-\d\d-\d\d/.test(item.EndTime || '') && Number(item.EndTime.slice(0, 4)) < 2040 ?
+      { deadline: item.EndTime.slice(0, 10) } : {}),
     postedAt: String(item.ChangeDate || '').slice(0, 10),
     status: item.Status === 1 ? 'open' : 'closed',
     majors: majorInfo.majors,

@@ -138,6 +138,7 @@ function reconcilePortalJobs(records, snapshots) {
     if (!listedPosting({ ...job, record: job.record || 'posting' })) return [];
     return [{
       ...record,
+      firstSeen: job.firstSeen || record.checked,
       checked: job.lastVerifiedOn || job.checkedOn || snapshot.checkedOn || record.checked,
       url: snapshot.portalUrl || record.url,
     }];
@@ -182,7 +183,7 @@ const daily = await readJson(path.join(DATA_DIR, 'cache', 'bme-daily.json')).cat
 });
 const jobs = allJobs.flatMap((job) => {
   const posting = daily?.postings?.[job.url];
-  if (posting?.state === 'closed') return [];
+  if (job.closedOn || posting?.state === 'closed') return [];
   return [{ ...job, pay: posting?.pay === undefined ? job.pay : posting.pay }];
 });
 const assets = {
@@ -230,4 +231,9 @@ await Promise.all([
   fs.writeFile(path.join(assetsDir, assets.bmeJs), js),
   fs.writeFile(path.join(assetsDir, assets.mapJs), mapJs),
 ]);
+// Kept outside the public site. Used to compare the actual published job IDs across runs.
+const inventory = [...shared.matchAll(/<article class="role-card" id="([^"]+)" data-employer="([^"]+)"/g)]
+  .map(([, id, employer]) => ({ id, employer }));
+await fs.mkdir(path.join(DATA_DIR, 'cache'), { recursive: true });
+await fs.writeFile(path.join(DATA_DIR, 'cache', 'published-jobs.json'), JSON.stringify(inventory));
 console.log('构建完成：深圳生医工实习地图 → dist/');

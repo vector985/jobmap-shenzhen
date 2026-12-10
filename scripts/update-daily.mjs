@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { UA, fetchPage, politeDelay } from './crawler/http.mjs';
 import { loadRobots, isAllowed } from './crawler/robots.mjs';
 import { extract, textOf } from './crawler/extract.mjs';
+import { postingState, readablePage, transientStatus } from './crawler/health.mjs';
 import { payFromPosting } from './crawler/internship-terms.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -66,7 +67,7 @@ async function inspectSources(employers, records, report) {
     }
   }
   for (const job of records) {
-    if (job.snapshotCompany || (job.deadline && job.deadline < today())) continue;
+    if (job.closedOn || job.snapshotCompany || (job.deadline && job.deadline < today())) continue;
     add(job.url, { posting: true });
   }
 
@@ -82,9 +83,13 @@ async function inspectSources(employers, records, report) {
     let group;
     while ((group = queue.shift())) {
       for (const [url, options] of group) {
-        const page = await inspect(url, robots);
+        let page = await inspect(url, robots);
+        if (!page.reason && transientStatus(page.status)) {
+          await politeDelay(new URL(url).host, 3000);
+          page = await inspect(url, robots);
+        }
         const at = new Date().toISOString();
-        const read = page.status === 200 && Boolean(page.body);
+        const read = readablePage(page);
         const attempt = { at, status: page.status, result: read ? 'read' : page.reason || page.error || '未读取成功' };
         if (page.finalUrl && page.finalUrl !== url) attempt.finalUrl = page.finalUrl;
         console.log((read ? '✓ ' : '· ') + url + ' · ' + attempt.result);
@@ -104,10 +109,9 @@ async function inspectSources(employers, records, report) {
         if (options.posting) {
           const previous = report.postings[url];
           const text = read ? textOf(page.body.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')) : '';
-          let state = previous?.state || 'unknown';
-          if (page.status === 410 || /当前职位已下线|该职位已下线|this job is no longer available/i.test(text)) state = 'closed';
-          else if (new URL(url).hostname.endsWith('.shixiseng.com') && /投个简历/.test(text)) state = 'apply-link-visible';
-          const pay = read && new URL(page.finalUrl).pathname === new URL(url).pathname
+          const samePage = read && new URL(page.finalUrl).pathname === new URL(url).pathname;
+          const state = postingState(page.status, samePage ? text : '', previous?.state);
+          const pay = samePage
             ? payFromPosting(page.body, page.finalUrl)
             : undefined;
           report.postings[url] = { state, attempt, lastReadableAt: read ? at : previous?.lastReadableAt, pay: pay === undefined ? previous?.pay : pay };

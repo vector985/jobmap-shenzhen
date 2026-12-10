@@ -81,7 +81,12 @@
     "apply": "打开智联招聘岗位页查看申请方式。",
     "source": "招聘平台",
     "url": "https://m.zhaopin.com/jobs/CC120167000J40756935407.htm",
-    "checked": "2026-12-10"
+    "checked": "2026-12-10",
+    "pay": {
+      "min": 150,
+      "max": 200,
+      "period": "day"
+    }
   },
   {
     "id": "siat-instrument",
@@ -197,7 +202,7 @@
     "education": "本科 · 27 届",
     "level": 2,
     "maxLevel": 2,
-    "term": "原文周期至 2027 年 4 月，需确认可否中途入职",
+    "term": "页首标注8个月 · 原文周期至2027年4月",
     "fit": "原文列出生医工",
     "summary": "协助体外诊断设备或试剂的性能评价、可靠性及临床测试，岗位编号 J17247。",
     "requirements": "生医工及相关专业，熟悉常见实验室设备，具备动手能力。",
@@ -205,13 +210,15 @@
     "source": "招聘平台",
     "url": "https://www.shixiseng.com/intern/inn_lvplgtb6gmn6?pcm=pc_SearchList",
     "deadline": "2027-01-06",
-    "checked": "2026-12-02",
+    "checked": "2026-12-10",
     "code": "J17247",
     "pay": {
       "min": 150,
       "max": 250,
       "period": "day"
-    }
+    },
+    "firstSeen": "2026-12-02",
+    "days": 5
   },
   {
     "id": "gaoshi-quality",
@@ -246,7 +253,7 @@
     "location": "深圳大学城学苑大道1068号",
     "education": "研究生在读",
     "level": 3,
-    "term": "实习一年 · 需导师同意",
+    "term": "12个月 · 需导师同意",
     "fit": "技能相关",
     "summary": "参与医学成像、图像重建和临床图像分析。",
     "requirements": "研究生在读，需要学校导师同意并签署实习协议，要求编程及英文写作能力。",
@@ -254,12 +261,14 @@
     "source": "招聘平台",
     "url": "https://www.shixiseng.com/intern/inn_lhucfkmigixj?pcm=pc_SearchList",
     "deadline": "2026-12-31",
-    "checked": "2026-12-02",
+    "checked": "2026-12-10",
     "pay": {
       "min": 120,
       "max": 200,
       "period": "day"
-    }
+    },
+    "firstSeen": "2026-12-02",
+    "days": 5
   },
   {
     "id": "siat-bmo-visiting",
@@ -402,12 +411,14 @@
     "source": "招聘平台",
     "url": "https://www.shixiseng.com/intern/inn_hrudwiedfheh?pcm=pc_SearchList",
     "deadline": "2027-09-12",
-    "checked": "2026-12-02",
+    "checked": "2026-12-10",
     "pay": {
       "min": 300,
       "max": 300,
       "period": "day"
-    }
+    },
+    "firstSeen": "2026-12-02",
+    "days": 5
   },
   {
     "id": "ecoa-algorithm",
@@ -560,12 +571,14 @@
       "Mindray",
       "自动化测试"
     ],
-    "checked": "2026-12-02",
+    "checked": "2026-12-10",
     "pay": {
       "min": 150,
       "max": 300,
       "period": "day"
-    }
+    },
+    "firstSeen": "2026-12-02",
+    "days": 5
   },
   {
     "id": "wegene-bioinfo",
@@ -770,6 +783,7 @@
       "飞书",
       "后端",
       "软件工程"
-    ]
+    ],
+    "closedOn": "2026-12-10"
   }
 ]

@@ -67,6 +67,35 @@ function setupEmployerMap(showJobs) {
   let drag;
   let amap;
   let layoutFrame;
+  const chooser = document.createElement('dialog');
+  chooser.className = 'cluster-menu';
+  chooser.setAttribute('aria-label', '附近公司');
+  document.body.append(chooser);
+  chooser.addEventListener('click', event => {
+    const r = chooser.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) chooser.close();
+  });
+  function chooseNearby(group) {
+    const header = document.createElement('div');
+    header.className = 'detail-head';
+    const title = document.createElement('h2');
+    title.textContent = '附近 ' + group.length + ' 家机构';
+    const dismiss = document.createElement('button');
+    dismiss.setAttribute('aria-label', '关闭附近机构');
+    dismiss.append(document.querySelector('#remove-icon').content.cloneNode(true));
+    dismiss.onclick = () => chooser.close();
+    header.append(title, dismiss);
+    chooser.replaceChildren(header);
+    for (const item of group) {
+      const option = document.createElement('button');
+      const count = document.createElement('span');
+      count.textContent = Number(item.data.count) ? item.data.count + ' 条岗位' : '仅入口';
+      option.append(item.button.querySelector('.logo').cloneNode(true), item.data.name, count);
+      option.onclick = () => { chooser.close(); showJobs(item.data.employer); };
+      chooser.append(option);
+    }
+    chooser.showModal();
+  }
 
   function scheduleLayout() {
     cancelAnimationFrame(layoutFrame);
@@ -78,10 +107,18 @@ function setupEmployerMap(showJobs) {
     if (!amap && !transform) return;
     const frame = stage.getBoundingClientRect();
     const labels = [];
+    const radius = frame.width <= 760 ? 46 : 24;
     const boundary = mapRect();
     const pad = 4;
-    for (const marker of markers) {
+    const byPriority = [...markers].sort((a, b) => Number(b === openMarker) - Number(a === openMarker)
+      || Number(b.data.count) - Number(a.data.count));
+    for (const marker of byPriority) {
       if (marker.element.hidden) continue;
+      marker.element.classList.remove('clustered', 'cluster-head');
+      marker.group = [marker];
+      marker.button.querySelector('.pin-count').textContent = marker.data.count;
+      marker.button.querySelector('.pin-count').hidden = !Number(marker.data.count);
+      marker.button.setAttribute('aria-label', marker.label);
       const point = amap ? amap.lngLatToContainer(marker.coordinate)
         : new DOMPoint(Number(marker.data.x), Number(marker.data.y)).matrixTransform(transform);
       const x = amap ? point.getX() : point.x - frame.left;
@@ -91,7 +128,23 @@ function setupEmployerMap(showJobs) {
       if (!inFrame) continue;
       marker.element.style.left = x + 'px';
       marker.element.style.top = y + 'px';
-      labels.push({ marker, x, y, w: marker.button.offsetWidth, h: marker.button.offsetHeight });
+      const parent = labels.find(label => label.marker !== openMarker && Math.hypot(label.x - x, label.y - y) < radius);
+      if (parent) {
+        parent.marker.group.push(marker);
+        marker.element.classList.add('clustered');
+      } else labels.push({ marker, x, y });
+    }
+    for (const label of labels) {
+      const { marker } = label;
+      if (marker.group.length > 1) {
+        marker.element.classList.add('cluster-head');
+        const badge = marker.button.querySelector('.pin-count');
+        badge.hidden = false;
+        badge.textContent = '等 ' + marker.group.length + ' 家';
+        marker.button.setAttribute('aria-label', '附近机构：' + marker.group.map(m => m.data.name).join('、'));
+      }
+      label.w = marker.button.offsetWidth;
+      label.h = marker.button.offsetHeight;
     }
 
     labels.sort((a, b) => Number(b.marker === openMarker) - Number(a.marker === openMarker));
@@ -102,6 +155,8 @@ function setupEmployerMap(showJobs) {
       top: reserved.top - frame.top - 4, bottom: reserved.bottom - frame.top + 4,
     });
     if (!popover.hidden) occupied.push(popover.getBoundingClientRect());
+    const filterBadge = document.querySelector('.map-filters');
+    if (filterBadge.offsetWidth) occupied.push(filterBadge.getBoundingClientRect());
     if (amap) occupied.push({ left: 0, right: frame.width, top: frame.height - 24, bottom: frame.height });
     const gap = 4;
     for (const { marker, x, y, w, h } of labels) {
@@ -219,6 +274,7 @@ function setupEmployerMap(showJobs) {
   for (const marker of markers) {
     marker.element.querySelector('.marker-dot').addEventListener('click', () => marker.button.click());
     marker.button.addEventListener('click', () => {
+      if (marker.group?.length > 1) return chooseNearby(marker.group);
       if (openMarker === marker) return deselect(true);
       showJobs(marker.data.employer);
       closeButton.focus({ preventScroll: true });
@@ -331,22 +387,29 @@ function setupEmployerMap(showJobs) {
       if (element.hidden) continue;
       visible.push(data.employer);
       data.count = count;
+      const badge = button.querySelector('.pin-count');
+      badge.hidden = !count;
+      badge.textContent = count || '';
       if (selected === data.employer) active = marker;
       element.classList.toggle('employer-selected', selected === data.employer);
-      button.setAttribute('aria-label', data.name + (count ? '，' + count + ' 条匹配岗位' : '，暂无匹配岗位'));
+      marker.label = data.name + (count ? '，' + count + ' 条匹配岗位' : '，暂无匹配岗位');
     }
     const key = visible.join('/') + ':' + selected;
     if (active !== openMarker || key !== previousSet) {
       if (active) open(active);
       else close();
     }
-    if (active) info.querySelector('.employer-jobs span').textContent = active.data.count + ' 条匹配岗位';
+    if (active) {
+      const jobs = info.querySelector('.employer-jobs');
+      jobs.hidden = !Number(active.data.count);
+      jobs.querySelector('span').textContent = '查看 ' + active.data.count + ' 条匹配岗位';
+    }
     if (key !== previousSet) {
       previousSet = key;
       if (amap) resetAmapView();
       else setView(0, 0, bounds.width, bounds.height);
     }
-    stage.parentElement.querySelector('.map-key').textContent = '筛选结果 · ' + visible.length + ' 家已定位';
+    stage.parentElement.querySelector('.map-key').textContent = visible.filter(id => counts.get(id)).length + ' 家有岗位 · ' + visible.length + ' 家已定位';
     scheduleLayout();
   };
 }

@@ -67,6 +67,7 @@ export function mergeSnapshot(previousJobs, observedJobs, { complete, seenIds = 
     const old = previous.get(key);
     jobs.set(key, {
       ...job,
+      firstSeen: old?.firstSeen || old?.lastVerifiedOn || old?.checkedOn || today,
       checkedOn: today,
       lastVerifiedOn: job.status === 'open'
         ? today
