@@ -35,11 +35,19 @@ jobs:
         env:
           JOBMAP_AMAP_KEY: ${{ vars.JOBMAP_AMAP_KEY }}
           JOBMAP_AMAP_SERVICE_HOST: ${{ vars.JOBMAP_AMAP_SERVICE_HOST }}
+          JOBMAP_AUTH_REQUIRED: ${{ vars.JOBMAP_AUTH_REQUIRED }}
+          JOBMAP_AUTH_ORIGIN: ${{ vars.JOBMAP_AUTH_ORIGIN }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: python scripts/update_site.py --state-remote origin --check-ui
+      - name: Upload the private map edition before publishing its preview
+        env:
+          JOBMAP_AUTH_REQUIRED: ${{ vars.JOBMAP_AUTH_REQUIRED }}
+          JOBMAP_AUTH_ORIGIN: ${{ vars.JOBMAP_AUTH_ORIGIN }}
+          MAP_PUBLISH_TOKEN: ${{ secrets.MAP_PUBLISH_TOKEN }}
+        run: node scripts/publish-member-map.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

@@ -1,0 +1,9 @@
+{
+  "name": "jobmap-wechat-login",
+  "main": "auth-worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": { "SITE_ORIGIN": "https://vector985.github.io" },
+  "durable_objects": { "bindings": [{ "name": "LOGIN", "class_name": "WechatLogin" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["WechatLogin"] }]
+}

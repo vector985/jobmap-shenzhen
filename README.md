@@ -79,3 +79,24 @@ GitHub Pages 使用高德 JS API 2.0 的浅色道路底图。为了遵守域名�
 3. 在 [GitHub 仓库的 Actions 变量](https://github.com/vector985/jobmap-shenzhen/settings/variables/actions) 添加 `JOBMAP_AMAP_KEY` 和 `JOBMAP_AMAP_SERVICE_HOST`。后者形如 `https://<worker>.<account>.workers.dev/_AMapService`。再次运行发布工作流。网页只接收 Web 端 Key 和代理地址，安全密钥保存在代理端。
 
 [高德安全代理文档](https://lbs.amap.com/api/javascript-api-v2/guide/abc/jscode) · [Cloudflare Workers 密钥配置](https://developers.cloudflare.com/workers/configuration/secrets/)
+
+## 公众号登录
+
+`/wechat-preview/` 可先体验只读首屏。访客可看到当日岗位摘要与公司点位，点击页面或用键盘选择「微信登录」会打开登录窗。配置好公众号后，用户扫码关注，在公众号对话中发送「登录」，把收到的 8 位验证码填回网页。验证码有效期 5 分钟，一次兑换后失效。登录保留在当前标签页，最长 24 小时。收到取消关注事件时服务端撤销该用户的验证码和会话，已打开的页面会在切回或下一次分钟检查时重新锁定。收藏按浏览器和账号区分。
+
+### 接入自己的公众号
+
+1. 登录微信公众平台，在账号信息中下载公众号二维码，保存为 `data/wechat-account.png`。构建时也可用 `JOBMAP_WECHAT_QR_FILE` 指定 PNG 原图。打开「设置与开发 → 基本配置」或「开发接口管理」，查看服务器配置状态。如果已有服务器或第三方托管，先确认现有消息的处理方；直接更换 URL 会改变原业务的消息路由。此实现可作为独立回调，也可由原服务器原样转发微信签名的加密请求并返回 Worker 响应。[微信公众平台](https://mp.weixin.qq.com/) · [消息推送配置示例](https://docs.cloudbase.net/workflow/tutorial/wxmsg/section-1)
+2. 在项目目录执行 `npx wrangler deploy --config deploy/wrangler-auth.jsonc`，记下输出的 HTTPS 地址。这是独立的登录 Worker，配置文件同时创建 SQLite Durable Object。打开 Cloudflare 后台该 Worker 的「Settings → Variables and Secrets」，填写下表后部署设置。[Worker Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
+
+   | Worker 设置 | 填写内容 |
+   | --- | --- |
+   | `WX_APP_ID` | 自己公众号的 AppID |
+   | `WX_TOKEN`（Secret） | 与公众号服务器配置一致的 Token |
+   | `WX_AES_KEY`（Secret） | 与公众号一致的 43 位 EncodingAESKey |
+   | `MAP_PUBLISH_TOKEN`（Secret） | 密码管理器新生成的至少 32 字节随机发布密钥，同时存入 GitHub Actions 同名 Secret |
+   | `WX_APP_SECRET`（可选 Secret） | 已关注多时的用户首次登录时，可通过用户信息接口核验。账号须有接口权限，调用端须满足微信 IP 白名单要求。缺少接口权限时，系统只能识别接入以后实际收到的关注事件。 |
+
+3. 在公众号的服务器配置中填写 `https://你的登录Worker域名/wechat`，填入相同的 Token 和 EncodingAESKey，选择「安全模式」，保存并启用。用微信扫码关注并发送「登录」，应在公众号对话里看到验证码。服务器会处理这条消息，后台无需填写固定的关键词回复。
+4. 在 GitHub 仓库设置中添加 Actions 变量 `JOBMAP_AUTH_ORIGIN`，值为登录 Worker 的 HTTPS 根地址，添加上表的发布密钥。提交二维码后运行 `Refresh and publish JobMap`。在 `/wechat-preview/` 用真实微信账号完成登录、打开一个岗位、退出，再用一个已关注的老账号测试。[Actions 变量](https://github.com/vector985/jobmap-shenzhen/settings/variables/actions) · [Actions 密钥](https://github.com/vector985/jobmap-shenzhen/settings/secrets/actions)
+5. 通过实测后，将 Actions 变量 `JOBMAP_AUTH_REQUIRED` 设为 `true`，再运行一次发布工作流。首页和 `/shenzhen-bme/` 都会使用只读首屏。每天更新时，工作流先将对应版本的完整页面上传到 Worker，成功后再发布 Pages。Worker 验证会话后才返回完整内容。公开仓库中的招聘原始素材仍可公开访问。

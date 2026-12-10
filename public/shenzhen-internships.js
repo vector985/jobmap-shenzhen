@@ -30,7 +30,7 @@ const companyHead = document.querySelector('.result-company');
 const context = document.querySelector('.company-context');
 const companyIndex = new Map(employers.map(item => [item.dataset.employer, item]));
 const resume = document.querySelector('.resume');
-const storageKey = 'jobmap.saved.v1';
+const storageKey = 'jobmap.saved.v1' + (document.body.dataset.account ? '.' + document.body.dataset.account : '');
 let saved = new Set();
 try {
   const ids = JSON.parse(localStorage.getItem(storageKey) || '[]');

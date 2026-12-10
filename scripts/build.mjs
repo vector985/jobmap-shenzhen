@@ -3,6 +3,7 @@ import { employerScope } from './employer-scope.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { jobIdentity, listedPosting } from './crawler/official-catalog.mjs';
 import { shenzhenInternshipPage } from './shenzhen-internship-page.mjs';
@@ -191,6 +192,8 @@ const assets = {
   bmeJs: 'shenzhen-internships.' + sha1(js) + '.js',
   mapJs: 'employer-map.' + sha1(mapJs) + '.js',
 };
+const authJs = await fs.readFile(path.join(PUBLIC_DIR, 'wechat-login.js'));
+assets.authJs = 'wechat-login.' + sha1(authJs) + '.js';
 const amapKey = process.env.JOBMAP_AMAP_KEY?.trim();
 const serviceHost = process.env.JOBMAP_AMAP_SERVICE_HOST?.trim().replace(/\/$/, '');
 const proxyUrl = serviceHost && URL.canParse(serviceHost) ? new URL(serviceHost) : null;
@@ -208,8 +211,24 @@ const icons = new Map(await Promise.all(iconNames.map(async (name) => {
   return [name, svg.trim().replace('<svg', '<svg aria-hidden="true"').replace(/\s+/g, ' ')];
 })));
 const page = { icons, logos, jobs, tracks, employers, locations, toPx, ...map, brandMark, esc, assets, view: VIEW, amap };
-const home = shenzhenInternshipPage({ ...page, prefix: './' });
-const shared = shenzhenInternshipPage({ ...page, prefix: '../' });
+const active = process.env.JOBMAP_AUTH_REQUIRED === 'true';
+const origin = process.env.JOBMAP_AUTH_ORIGIN?.trim().replace(/\/$/, '') || '';
+if (origin && (!URL.canParse(origin) || new URL(origin).origin !== origin ||
+  !(origin.startsWith('https://') || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)))) throw Error('登录 Worker 地址无效');
+const qr = await fs.readFile(process.env.JOBMAP_WECHAT_QR_FILE || path.join(DATA_DIR, 'wechat-account.png')).catch(error => {
+  if (error.code !== 'ENOENT') throw error;
+  return null;
+});
+if (qr && !qr.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))) throw Error('公众号图片应为 PNG 原图');
+const qrName = qr && 'wechat-account.' + sha1(qr) + '.png';
+if (active && (!origin || !qr)) throw Error('正式站启用登录前，请配置登录 Worker 和公众号二维码');
+const privatePage = shenzhenInternshipPage({ ...page, prefix: '__JOBMAP__/', member: true });
+const bundle = gzipSync(privatePage);
+const edition = crypto.createHash('sha256').update(bundle).digest('hex');
+const guestPage = (prefix, settings = {}) => shenzhenInternshipPage({ ...page, prefix,
+  preview: { origin, edition, qr: qrName ? prefix + 'assets/' + qrName : '', ...settings } });
+const home = active ? guestPage('./') : shenzhenInternshipPage({ ...page, prefix: './' });
+const shared = active ? guestPage('../') : shenzhenInternshipPage({ ...page, prefix: '../' });
 
 // dist is generated. Resolve it before replacing the old build.
 const root = await fs.realpath(ROOT);
@@ -221,19 +240,28 @@ if (priorOutput && priorOutput !== path.join(root, 'dist')) throw new Error('dis
 await fs.rm(DIST, { recursive: true, force: true });
 const assetsDir = path.join(DIST, 'assets');
 const sharedDir = path.join(DIST, 'shenzhen-bme');
-await Promise.all([fs.mkdir(assetsDir, { recursive: true }), fs.mkdir(sharedDir, { recursive: true })]);
+const previewDir = path.join(DIST, 'wechat-preview');
+await Promise.all([assetsDir, sharedDir, previewDir].map(dir => fs.mkdir(dir, { recursive: true })));
 await Promise.all([
   fs.copyFile(path.join(iconsDir, 'LICENSE'), path.join(assetsDir, 'tabler-license.txt')),
   ...[...logos.values()].map((file) => fs.copyFile(path.join(logoDir, file), path.join(assetsDir, file))),
   fs.writeFile(path.join(DIST, 'index.html'), home),
   fs.writeFile(path.join(sharedDir, 'index.html'), shared),
+  fs.writeFile(path.join(previewDir, 'index.html'), active ? shared : guestPage('../')),
+  fs.writeFile(path.join(assetsDir, assets.authJs), authJs),
+  ...(qr ? [fs.writeFile(path.join(assetsDir, qrName), qr)] : []),
   fs.writeFile(path.join(assetsDir, assets.bmeCss), css),
   fs.writeFile(path.join(assetsDir, assets.bmeJs), js),
   fs.writeFile(path.join(assetsDir, assets.mapJs), mapJs),
 ]);
 // Kept outside the public site. Used to compare the actual published job IDs across runs.
-const inventory = [...shared.matchAll(/<article class="role-card" id="([^"]+)" data-employer="([^"]+)"/g)]
+const inventory = [...privatePage.matchAll(/<article class="role-card" id="([^"]+)" data-employer="([^"]+)"/g)]
   .map(([, id, employer]) => ({ id, employer }));
 await fs.mkdir(path.join(DATA_DIR, 'cache'), { recursive: true });
+await fs.writeFile(path.join(DATA_DIR, 'cache', 'member-map.gz'), bundle);
+// The browser regression runs against a local Worker with disposable credentials.
+await fs.writeFile(path.join(DATA_DIR, 'cache', 'auth-qa.html'), guestPage('../', {
+  origin: 'https://wechat.jobmap.invalid', qr: '../assets/edan.ico',
+}));
 await fs.writeFile(path.join(DATA_DIR, 'cache', 'published-jobs.json'), JSON.stringify(inventory));
 console.log('构建完成：深圳生医工实习地图 → dist/');

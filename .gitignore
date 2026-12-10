@@ -6,3 +6,5 @@ data/crawled/
 __pycache__/
 .DS_Store
 *.log
+.dev.vars*
+.wrangler/

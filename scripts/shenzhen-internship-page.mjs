@@ -17,7 +17,7 @@ const companyTypes = {
   university: '高校',
 };
 
-export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, locations, toPx, paths, labels, brandMark, esc, assets, view, prefix, amap }) {
+export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, locations, toPx, paths, labels, brandMark, esc, assets, view, prefix, amap, preview, member = false }) {
   const trackNames = new Map(tracks.map((track) => [track.id, track.name]));
   const knownDistricts = new Set(labels.map((label) => label.name));
   const ids = new Set();
@@ -73,7 +73,7 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
   const keyedOptions = (values) => values.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('');
   const sizeLabel = size => size.employees >= 100000 ? '10 万人以上'
     : size.employees >= 10000 ? '1 万人以上' : size.employees >= 5000 ? '5000 人以上' : '1000 人以上';
-  const employerItems = employers.map(employer => {
+  const employerItems = preview ? '' : employers.map(employer => {
     const { id, name, aliases, type, url, size } = employer;
     const office = locations[id] || employer.office;
     const focus = employer.focus || office?.focus || '';
@@ -106,10 +106,10 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
     // Approximate straight-line distance between two Shenzhen GCJ-02 reference points.
     const km = metro && Math.hypot((point[0] - metro.point[0]) * 102.7, (point[1] - metro.point[1]) * 111.2);
     const portal = url || visible.find((j) => employerByName.get(j.org).id === id)?.url;
-    return `<div class="employer-marker" data-employer="${esc(id)}" data-name="${esc(name)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-lng="${point[0]}" data-lat="${point[1]}" data-district="${esc(district)}" data-search="${esc([name, ...aliases, place].join(' '))}" data-company-type="${type}" hidden>
+    return `<div class="employer-marker" data-employer="${esc(id)}" data-name="${esc(name)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-lng="${point[0]}" data-lat="${point[1]}" data-district="${esc(district)}" data-search="${esc([name, ...aliases, place].join(' '))}" data-company-type="${type}"${preview ? ` data-preview-count="${visible.filter(j => employerByName.get(j.org).id === id).length}"` : ''} hidden>
       <i class="marker-dot" aria-hidden="true"></i><i class="marker-line" aria-hidden="true"></i>
       <button type="button" aria-controls="employer-popover" aria-expanded="false">${logo(id, name)}${esc(label || name)}<b class="pin-count" hidden></b></button>
-      <template>
+      ${preview ? '' : `<template>
         <h3 id="employer-title">${logo(id, name)}${esc(name)}</h3>
         <p class="employer-focus">${esc(focus)}</p>
         <div class="company-section">
@@ -122,13 +122,21 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
         <div class="employer-actions">
           ${portal ? external(portal, '招聘官网') : ''}${external(source, '地址来源')}
         </div>
-      </template>
+      </template>`}
     </div>`;
   }).join('');
   const quickDistricts = ['', ...districts].map((value) =>
     `<button class="district-chip" type="button" data-district="${esc(value)}" aria-pressed="${!value}">${value ? esc(value.replace(/区$/, '')) : '全部'}</button>`).join('');
 
-  const cards = visible.map((j) => {
+  const rankedPreview = preview ? visible.map(job => ({
+    job, rank: Object.keys(fitLabels).indexOf(jobIndex(job, employerByName.get(job.org), trackNames.get(job.track)).fit),
+  })).sort((a, b) => a.rank - b.rank) : [];
+  const previewJobs = [];
+  for (const { job } of rankedPreview) {
+    if (!previewJobs.some(other => other.org === job.org && other.title === job.title)) previewJobs.push(job);
+    if (previewJobs.length === 6) break;
+  }
+  const cards = (preview ? previewJobs : visible).map((j) => {
     const track = trackNames.get(j.track);
     const { id, type, name, aliases } = employerByName.get(j.org);
     const pay = formatPay(j.pay);
@@ -138,6 +146,9 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
     const posted = j.firstSeen || j.checked;
     const length = /(?:至少\s*)?\d+\s*(?:[–—~-]\s*\d+)?\s*个?月/.exec(j.term || '')?.[0];
     const date = j.checked.slice(5).replace('-', '月') + '日';
+    if (preview) return `<article class="role-card"><div class="role-top"><span class="role-org">${logo(id, name)}${esc(name)}</span><span>${esc(j.district || '深圳')}</span></div>
+      <h3>${esc(j.title)}</h3><p class="role-meta"><span><b class="fit-tag">${fitLabels[fit]}</b> · ${esc(track)}</span><time>核对 ${date}</time></p>
+      <p class="role-terms">${pay ? esc(pay) + ' · ' : ''}${esc(j.education)}</p></article>`;
     const status = j.deadline ? '截止 ' + j.deadline.slice(5).replace('-', '/') : '';
     return `<article class="role-card" id="${j.id}" data-employer="${esc(id)}" data-number="${esc(j.code || j.id.slice(id.length + 1))}" data-fit="${fit}" data-found="${esc(posted)}" data-skill-text="${esc(skillText)}" data-salary="${j.pay ? j.pay.min : 0}" data-unit="${esc(j.pay?.period || '')}" data-track="${j.track}" data-company-type="${type}"${j.district ? ` data-district="${esc(j.district)}"` : ''}${days ? ` data-days="${days}"` : ''}${pay ? ' data-pay' : ''} data-level="${j.level ?? ''}" data-max-level="${j.maxLevel ?? ''}" data-exception-level="${j.exceptionLevel ?? ''}" data-search="${esc(search + ' ' + pay)}" data-deadline="${esc(j.deadline || '')}" data-checked="${esc(j.checked)}">
       <div class="role-top"><button type="button" class="role-org" data-company>${logo(id, name)}${esc(name)}</button><span>${esc(j.district || '深圳')}</span></div>
@@ -171,21 +182,12 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
     </article>`;
   }).join('');
 
-  return `<!doctype html>
-<html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>深圳生医工实习地图 · JOBMAP</title>
-<meta name="description" content="筛选深圳生物医学工程相关实习，查看工作地点、学历要求与申请方式。">
-<link rel="stylesheet" href="${prefix}assets/${assets.bmeCss}">
-</head>
-<body>
-<main class="workspace" aria-label="深圳生医工实习地图">
+  const workspace = `<main class="workspace" aria-label="深圳生医工实习地图"${preview ? ' inert' : ''}>
     <div class="map-head">
       <div class="district-chips surface" role="group" aria-label="区域"><span>区域</span>${quickDistricts}</div>
       <details class="personal">
         <summary class="surface"><i>${icon('user')}</i>我的地图${icon('chevron-down')}</summary>
-        <div class="surface menu"><button type="button" data-saved>${icon('bookmark')}我的收藏 <span></span></button><button type="button" data-resume>${icon('file-search')}简历匹配</button></div>
+        <div class="surface menu"><button type="button" data-saved>${icon('bookmark')}我的收藏 <span></span></button><button type="button" data-resume>${icon('file-search')}简历匹配</button>${member ? '<button type="button" data-logout>退出登录</button>' : ''}</div>
       </details>
     </div>
     <div class="map-pane">
@@ -260,9 +262,27 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
     <button class="apply-link" type="submit">匹配岗位</button>
   </form>
 </dialog>
-<template id="remove-icon">${icon('x')}</template>
+<template id="remove-icon">${icon('x')}</template>`;
+  if (member) return workspace;
+  return `<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>深圳生医工实习地图 · JOBMAP</title>
+<meta name="description" content="筛选深圳生物医学工程相关实习，查看工作地点、学历要求与申请方式。">
+<link rel="stylesheet" href="${prefix}assets/${assets.bmeCss}">
+</head><body>${workspace}
 <script src="${prefix}assets/${assets.mapJs}" defer></script>
-<script src="${prefix}assets/${assets.bmeJs}" defer></script>
+${preview ? `<aside class="guest-access" data-origin="${esc(preview.origin)}" data-edition="${preview.edition}" data-prefix="${prefix}" data-app="${assets.bmeJs}">
+  <div class="visually-hidden"><h1>深圳生医工实习地图预览</h1><p>${visible.length} 条公开岗位</p><ul>${previewJobs.map(job => '<li>' + esc(job.org + ' · ' + job.title) + '</li>').join('')}</ul></div>
+  <button class="guest-cover" tabindex="-1" aria-hidden="true" type="button"></button>
+  <button class="guest-login surface" type="button" aria-haspopup="dialog">${icon('user')} 微信登录</button>
+  <dialog class="login-panel" aria-labelledby="login-title"><div class="detail-head"><h2 id="login-title">微信登录</h2><form method="dialog"><button aria-label="关闭登录">${icon('x')}</button></form></div>
+    <div class="login-body">${preview.qr ? `<img class="account-qr" src="${esc(preview.qr)}" alt="用微信扫描此二维码关注公众号">` : ''}
+    <p>${preview.qr ? '微信扫码关注公众号，在对话框发送“登录”。' : '公众号二维码准备中，当前可预览地图。'}</p>
+    ${preview.origin && preview.qr ? `<form class="otp-form"><label for="otp">公众号回复的验证码</label><input id="otp" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required placeholder="8 位数字"><button class="apply-link" type="submit">登录地图</button></form>` : ''}
+    <p class="login-message" role="status"></p><form method="dialog"><button class="return-preview">返回预览</button></form></div></dialog></aside>
+  <script defer src="${prefix}assets/${assets.authJs}"></script>` : `<script src="${prefix}assets/${assets.bmeJs}" defer></script>`}
 </body>
 </html>`;
 }

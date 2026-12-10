@@ -10,13 +10,14 @@
     "serve": "node scripts/serve.mjs",
     "crawl:official": "node scripts/crawl-official.mjs",
     "update:daily": "node scripts/update-daily.mjs",
-    "test": "node --test scripts/crawler/official-catalog.test.mjs"
+    "test": "node --test scripts/crawler/official-catalog.test.mjs scripts/wechat-login.test.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "@tabler/icons": "^3.56.0",
+    "miniflare": "5.20261207.1",
     "playwright-core": "^1.65.1"
   }
 }

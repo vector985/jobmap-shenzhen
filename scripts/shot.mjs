@@ -7,12 +7,16 @@ const base = process.env.BASE || 'http://127.0.0.1:4173/shenzhen-bme/';
 const output = process.env.SHOTS || 'docs/shots';
 await fs.mkdir(output, { recursive: true });
 const browser = await chromium.launch(process.env.CI ? { headless: true } : { channel: 'msedge', headless: true });
+const local = ['127.0.0.1', 'localhost'].includes(new URL(base).hostname);
+const login = local ? await (await import('./check-login-ui.mjs')).localLoginChecks(base) : null;
 try {
   for (const [name, width, height] of [['desktop', 1300, 775], ['mobile', 390, 844]]) {
+    if (login) await login.guestJourney(browser, { width, height }, name);
     const page = await browser.newPage({ viewport: { width, height } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.name));
     page.setDefaultTimeout(7500);
+    if (login && process.env.JOBMAP_AUTH_REQUIRED === 'true') await login.member(page, base, 'full-' + name);
     const response = await page.goto(base);
     assert(response?.ok(), '无法打开实习地图');
     const shot = state => page.screenshot({ path: path.join(output, name + '-' + state + '.png') });
@@ -44,6 +48,7 @@ try {
       assert.equal(new URL(page.url()).searchParams.get('job'), 'oppo-sleep-sensing');
       await shot('detail');
       const deep = await browser.newPage({ viewport: { width, height } });
+      if (login && process.env.JOBMAP_AUTH_REQUIRED === 'true') await login.member(deep, base, 'deep-' + name);
       await deep.goto(page.url());
       await deep.locator('.role-detail[open] .apply-link').waitFor({ timeout: 6000 });
       await deep.close();
@@ -128,4 +133,5 @@ try {
   }
 } finally {
   await browser.close();
+  await login?.dispose();
 }
