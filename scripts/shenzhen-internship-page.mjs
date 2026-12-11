@@ -184,14 +184,14 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
 
   const workspace = `<main class="workspace" aria-label="深圳生医工实习地图"${preview ? ' inert' : ''}>
     <header class="app-bar">
-      <div class="brand">${brandMark}<b lang="en">JOBMAP</b><h1>深圳生医工实习地图</h1></div>
+      <div class="brand"><span class="brand-icon">${brandMark}</span><div><b lang="en">JOBMAP</b><h1>深圳生医工实习地图</h1></div></div>
       <nav class="app-nav" aria-label="实习地图导航">
         <div class="views" role="group" aria-label="浏览方式">
           <button type="button" data-view="jobs" aria-pressed="true">${icon('briefcase')}全部岗位</button>
           <button type="button" data-view="companies" aria-pressed="false">${icon('building')}公司</button>
           <button type="button" data-view="saved" aria-pressed="false">${icon('bookmark')}收藏</button>
         </div>
-        <button class="mobile-switch" type="button">${icon('map')}${icon('list')}<span class="switch-map">地图</span><span class="switch-list">返回列表</span></button>
+        <button class="mobile-switch" type="button" aria-pressed="false" aria-controls="workspace-map">${icon('map')}地图</button>
       </nav>
       <details class="personal">
         <summary class="surface"><i>${icon('user')}</i>我的地图${icon('chevron-down')}</summary>
@@ -201,7 +201,7 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
     <div class="map-head">
       <div class="district-chips surface" role="group" aria-label="区域"><span>${icon('map-pin')}区域</span>${quickDistricts}</div>
     </div>
-    <div class="map-pane">
+    <div class="map-pane" id="workspace-map">
       <div class="map-stage">
         ${amap ? `<div id="amap-basemap" class="amap-basemap" role="region" aria-label="高德地图" aria-hidden="true" data-key="${esc(amap.key)}" data-service-host="${esc(amap.serviceHost)}"></div>` : ''}
         <svg class="district-map" viewBox="0 0 ${view.w} ${view.h}" role="img" aria-label="深圳行政区底图">
@@ -221,7 +221,7 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
         <label class="search-box">${icon('search')}<input name="q" type="search" placeholder="搜索公司、岗位或技能" aria-label="搜索公司、岗位或技能" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label>
         <div class="search-toolbar">
           <button class="filter-toggle" type="button" aria-expanded="false" aria-controls="job-filters" hidden>${icon('adjustments-horizontal')}筛选<span class="filter-count" hidden></span></button>
-          <button type="button" data-resume>用简历找相近岗位${icon('arrow-up-right')}</button>
+          <button type="button" data-resume>${icon('file-search')}简历匹配</button>
         </div>
         <select hidden name="district" aria-label="工作区"><option value="">全深圳</option>${options(districts)}</select>
         <dialog class="filter-sheet" id="job-filters" aria-label="筛选岗位">
@@ -239,7 +239,6 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
         <div class="applied-filters" role="group" aria-label="已选筛选条件" hidden><div class="chips"></div><button class="reset" type="button">清除</button></div>
       </form>
       <section class="results surface">
-        <button class="sheet-grip" type="button" aria-label="调整岗位列表高度"></button>
         <div class="result-head">
           <div class="result-company" hidden></div>
           <h2 id="results-title" tabindex="-1" aria-live="polite"><strong class="result-number">${visible.length}</strong> <span class="result-label">条公开岗位</span></h2>
@@ -270,7 +269,7 @@ export function shenzhenInternshipPage({ logos, icons, jobs, tracks, employers, 
   if (member) return workspace;
   return `<!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>深圳生医工实习地图 · JOBMAP</title>
 <meta name="description" content="筛选深圳生物医学工程相关实习，查看工作地点、学历要求与申请方式。">

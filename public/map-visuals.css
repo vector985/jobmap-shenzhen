@@ -1,13 +1,9 @@
-/* Only the fallback map carries a coordinate grid. AMap supplies its own cartography. */
-.map-stage:not([data-basemap="amap"]) {
-  background-color: #edf2f7;
-  background-image: radial-gradient(circle, #8ba3bb55 .8px, transparent 1px);
-  background-size: 20px 20px;
-}
+/* Use the same coastal colors for the interactive map and the offline district map. */
+.map-stage:not([data-basemap="amap"]) { background: var(--map-bg); }
 .map-pane .district-map { left: 2%; width: 96%; }
-.district { fill: #dce7ef; stroke: #acbfce; stroke-width: 1.1; }
-.district:nth-child(3n + 2) { fill: #e1ebf2; }
-.district:nth-child(3n) { fill: #d6e3ed; }
+.district { fill: #f1f5ed; stroke: #a9b4bc; stroke-width: 1.1; }
+.district:nth-child(3n + 2) { fill: #f5f6f0; }
+.district:nth-child(3n) { fill: #e9f0eb; }
 .map-label {
   fill: #516a7c;
   paint-order: stroke;
@@ -15,6 +11,12 @@
   stroke-width: 3px;
   stroke-linejoin: round;
   letter-spacing: .06em;
+}
+@media (prefers-color-scheme: dark) {
+  .district { fill: #293943; stroke: #5a6d77; }
+  .district:nth-child(3n + 2) { fill: #303e49; }
+  .district:nth-child(3n) { fill: #243640; }
+  .map-label { fill: #c5d1dc; stroke: var(--map-bg); }
 }
 
 /* Transforms of the dot, leader and button are reserved for geographic placement. */
@@ -31,11 +33,11 @@
   height: 29px;
   padding: 0 6px;
   gap: 4px;
-  border: 1px solid #adbed1;
-  border-radius: 7px;
-  background: #fffffff5;
-  box-shadow: 0 1px 3px #132f4c1c;
-  color: #1b344c;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  box-shadow: 0 1px 5px #132f4c21;
+  color: var(--label);
   font-size: 14px;
   line-height: 1;
   text-shadow: none;
@@ -44,16 +46,15 @@
 .employer-marker .pin-count {
   border: 0;
   border-radius: 4px;
-  background: #eaf1fc;
-  color: #245491;
+  background: var(--accent-quiet);
+  color: var(--accent);
   box-shadow: none;
   font: bold 12px/18px "Times New Roman", "FangSong", "仿宋", "STFangsong", serif;
   font-variant-numeric: tabular-nums;
   padding: 0 4px;
 }
-.employer-marker.cluster-head button { border-color: #87a7cb; }
-.employer-marker.cluster-head .pin-count { background: #203f65; color: white; }
-.employer-marker[data-count="0"]:not(.cluster-head) button { border-color: #c2cbd4; color: #536677; }
+.employer-marker.cluster-head .pin-count { background: var(--fill); color: var(--label); }
+.employer-marker[data-count="0"]:not(.cluster-head, .employer-selected, :focus-within) button { color: var(--label-2); }
 .employer-marker[data-count="0"] .marker-dot { background: white; border-color: #688297; box-shadow: none; }
 .employer-marker:hover .marker-dot {
   color: #2467d4;
@@ -62,12 +63,12 @@
 }
 .employer-marker.employer-selected button,
 .employer-marker:focus-within button {
-  background: #173e80;
-  color: white;
-  border-color: #10336c;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border-color: var(--accent);
   box-shadow: 0 2px 6px #203d6e33;
 }
-.employer-marker.employer-selected .pin-count { background: white; color: #15478b; }
+.employer-marker:is(.employer-selected, :focus-within) .pin-count { background: var(--bg-elevated); color: var(--accent); }
 .employer-marker.employer-selected .marker-dot {
   width: 12px;
   height: 12px;
@@ -86,9 +87,9 @@
 }
 @media (hover: hover) {
   .employer-marker:not(.employer-selected) button:hover {
-    background: #edf4ff;
-    border-color: #366fbf;
-    color: #163e78;
+    background: var(--accent-quiet);
+    border-color: var(--accent);
+    color: var(--accent);
     box-shadow: 0 2px 7px #1b416329;
   }
 }
@@ -97,13 +98,11 @@
   right: var(--edge);
   padding: 3px;
   gap: 2px;
-  border-radius: 10px;
-  background: #fffffff7;
-  box-shadow: 0 4px 14px #182e4b15;
+  border-radius: 18px;
 }
-.map-tools button { color: #2d4862; border-radius: 6px; }
-.map-tools button:last-child { border-top-color: #dce5ed; border-radius: 0 0 6px 6px; }
-.map-tools button:hover:enabled { color: #124f9e; background: #e9f2ff; }
+.map-tools button { color: var(--label); border-radius: 13px; }
+.map-tools button:last-child { border: 0; border-radius: 13px; }
+.map-tools button:hover:enabled { color: var(--accent); background: var(--accent-quiet); }
 .map-tools button:disabled { opacity: .36; }
 .map-key {
   left: 12px;
@@ -112,10 +111,10 @@
   align-items: center;
   gap: 8px;
   padding: 5px 9px;
-  background: #fffffff2;
-  border: 1px solid #c4d1dd;
-  border-radius: 6px;
-  color: #324b63;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--label-2);
   text-shadow: none;
   font-variant-numeric: tabular-nums;
 }
@@ -131,48 +130,46 @@
 .employer-popover {
   --card-inset: 17px;
   padding: var(--card-inset);
-  border: 1px solid #b9cadd;
-  border-radius: 12px;
-  box-shadow: 0 12px 38px #15335526, 0 2px 5px #15335512;
+  border-radius: 20px;
 }
 .employer-info h3 {
   margin: calc(-1 * var(--card-inset)) calc(-1 * var(--card-inset)) 0;
   padding: 14px 50px 14px var(--card-inset);
   min-height: 60px;
-  background: linear-gradient(112deg, #142b49, #22456b);
-  color: white;
-  font-size: 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--label);
+  font-size: 1.36rem;
   line-height: 1.35;
 }
-.employer-info h3 .logo { width: 31px; height: 31px; border: 1px solid #ffffff60; border-radius: 6px; }
+.employer-info h3 .logo { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 9px; }
 .employer-popover .close-employer {
   top: 14px;
   right: 12px;
-  color: #e2effc;
-  background: #ffffff0e;
-  border: 1px solid #ffffff47;
-  border-radius: 6px;
+  color: var(--label-2);
+  background: var(--fill);
+  border: 0;
+  border-radius: 50%;
 }
-.employer-popover .close-employer:hover { background: #ffffff24; color: white; }
-.employer-focus { color: #40576b; }
-.company-section { border-color: #dce4ed; }
-.location-links, .nearby button:hover { color: #1a59ad; }
-.metro > .icon { color: #37689e; }
+.employer-popover .close-employer:hover { background: var(--fill-focus); color: var(--accent); }
+.employer-focus { color: var(--label-2); }
+.location-links, .nearby button:hover, .metro > .icon { color: var(--accent); }
 .employer-info .employer-jobs,
 .employer-jobs[hidden] + .employer-actions a:first-child {
-  background: #184e9d;
-  color: white;
-  border: 1px solid #174991;
-  border-radius: 7px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: 12px;
 }
 .employer-info .employer-jobs:hover,
-.employer-jobs[hidden] + .employer-actions a:first-child:hover { background: #133d7d; }
-.employer-actions a { border-radius: 7px; }
-.cluster-menu > button:hover { background: #edf4fc; color: #173f77; }
+.employer-jobs[hidden] + .employer-actions a:first-child:hover { background: color-mix(in srgb, var(--accent-fill) 90%, var(--label)); }
+.employer-actions a { border-radius: 11px; }
 .cluster-menu > button .logo { margin-left: 0; }
 @media (max-width: 760px) {
   .employer-popover { --card-inset: 13px; bottom: 30px; max-height: min(52%, 400px); }
   .employer-marker button { height: 30px; padding-inline: 5px; }
+  .map-tools button { width: 44px; height: 44px; }
+  .employer-popover .close-employer { width: 44px; height: 44px; top: 9px; }
+  .employer-jobs, .employer-actions a { min-height: 44px; }
 }
 @keyframes map-acquire {
   from { transform: scale(.65); opacity: .7; }

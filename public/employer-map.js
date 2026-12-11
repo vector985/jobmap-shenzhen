@@ -1,3 +1,6 @@
+const mapAppearance = matchMedia('(prefers-color-scheme: dark)');
+const mapStyle = () => mapAppearance.matches ? 'amap://styles/darkblue' : 'amap://styles/whitesmoke';
+
 function loadAmapBasemap(container) {
   return new Promise((resolve) => {
     const script = document.createElement('script');
@@ -24,7 +27,7 @@ function loadAmapBasemap(container) {
       try {
         map = new window.AMap.Map(container.id, {
           viewMode: '2D',
-          mapStyle: 'amap://styles/whitesmoke',
+          mapStyle: mapStyle(),
           center: [114.08, 22.64],
           zoom: 11,
           features: ['bg', 'road'],
@@ -43,7 +46,7 @@ function loadAmapBasemap(container) {
   });
 }
 
-function setupEmployerMap(showJobs) {
+function setupEmployerMap(showJobs, showList) {
   const stage = document.querySelector('.map-stage');
   const map = stage.querySelector('.district-map');
   const amapContainer = stage.querySelector('#amap-basemap');
@@ -270,7 +273,7 @@ function setupEmployerMap(showJobs) {
       else setView(Number(marker.data.x) - bounds.width / 6, Number(marker.data.y) - bounds.height / 6, bounds.width / 3, bounds.height / 3);
     };
     info.querySelector('[data-show-employer-jobs]').onclick = () => {
-      document.querySelector('.workspace').classList.remove('mobile-map');
+      showList();
       document.querySelector('#results-title').focus({ preventScroll: true });
       document.querySelector('.role-list').scrollTop = 0;
     };
@@ -368,6 +371,7 @@ function setupEmployerMap(showJobs) {
     loadAmapBasemap(amapContainer).then((provider) => {
       if (!provider) return;
       amap = provider;
+      mapAppearance.addEventListener('change', () => amap.setMapStyle(mapStyle()));
       stage.dataset.basemap = 'amap';
       map.setAttribute('hidden', '');
       amapContainer.removeAttribute('aria-hidden');

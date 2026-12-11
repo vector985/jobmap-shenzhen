@@ -25,6 +25,12 @@ const workspace = document.querySelector('.workspace');
 const menu = document.querySelector('.personal');
 const savedMenu = menu.querySelector('[data-saved]');
 const views = [...workspace.querySelectorAll('.views [data-view]')];
+const mapTab = workspace.querySelector('.mobile-switch');
+function setMapMode(compactMode) {
+  workspace.classList.toggle('mobile-map', compactMode);
+  mapTab.setAttribute('aria-pressed', String(compactMode));
+  for (const button of views) button.setAttribute('aria-pressed', String(!compactMode && button.dataset.view === view));
+}
 const back = document.querySelector('.back');
 const companyHead = document.querySelector('.result-company');
 const context = document.querySelector('.company-context');
@@ -40,7 +46,7 @@ try {
 let view = 'jobs';
 let selectedEmployer = '';
 let skills = [];
-const updateMap = setupEmployerMap(selectCompany);
+const updateMap = setupEmployerMap(selectCompany, () => setMapMode(false));
 
 function readUrl() {
   const params = new URLSearchParams(location.search);
@@ -171,7 +177,7 @@ function render({ updateUrl = true, resetScroll = true } = {}) {
   for (const card of cards) card.hidden = !visible.has(card) || Boolean(company && selectedEmployer !== card.dataset.employer);
   groupResults();
   for (const button of districtButtons) button.setAttribute('aria-pressed', String(!cityOnly && district.value === button.dataset.district));
-  for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.view === view));
+  setMapMode(workspace.classList.contains('mobile-map'));
   savedMenu.querySelector('span').textContent = saved.size;
   if (showDirectory) {
     const sorted = [...employers].sort((a, b) => Number(Boolean(counts.get(b.dataset.employer))) - Number(Boolean(counts.get(a.dataset.employer))));
@@ -241,7 +247,7 @@ function switchView(next) {
   cityOnly = false;
   view = next;
   menu.open = false;
-  workspace.classList.remove('mobile-map');
+  setMapMode(false);
   selectCompany('');
 }
 
@@ -260,7 +266,7 @@ document.addEventListener('keydown', event => {
   if (event.key !== '/' || !(event.target instanceof Element) || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
       event.target.isContentEditable || event.target.closest('input, textarea, select') || document.querySelector('dialog[open]')) return;
   event.preventDefault();
-  workspace.classList.remove('mobile-map');
+  setMapMode(false);
   q.focus();
 });
 filterPanel.onclose = () => filterToggle.setAttribute('aria-expanded', String(filterPanel.open));
@@ -277,7 +283,7 @@ filterPanel.addEventListener('click', event => {
   const r = filterPanel.getBoundingClientRect();
   if (event.clientY < r.top || event.clientX < r.left || event.clientX > r.right) showFilters(false);
 });
-compact.addEventListener('change', () => showFilters(false));
+compact.addEventListener('change', () => { showFilters(false); setMapMode(false); });
 document.addEventListener('click', event => {
   if (!menu.contains(event.target)) menu.open = false;
   if (!form.contains(event.target)) showFilters(false);
@@ -309,10 +315,9 @@ for (const button of districtButtons) {
 }
 back.onclick = () => { selectCompany(''); list.scrollTop = lastCompanyScroll; results.focus({ preventScroll: true }); };
 for (const item of employers) item.querySelector('button').onclick = () => selectCompany(item.dataset.employer);
-document.querySelector('.mobile-switch').onclick = () => {
+mapTab.onclick = () => {
   showFilters(false);
-  workspace.classList.remove('list-focus');
-  workspace.classList.toggle('mobile-map');
+  setMapMode(!workspace.classList.contains('mobile-map'));
 };
 
 function normalize(text) { return text.normalize('NFKC').toLowerCase().trim(); }
@@ -429,7 +434,7 @@ function showRole(card, push = true) {
       const next = new URL(location.href);
       next.searchParams.delete('job');
       history.replaceState(null, '', next);
-      workspace.classList.add('mobile-map');
+      setMapMode(compact.matches);
       selectCompany(card.dataset.employer);
       document.querySelector('[data-locate]')?.click();
     };
@@ -464,17 +469,7 @@ function fromUrl() {
   }
 }
 cityMore.onclick = () => { cityOnly = !cityOnly; selectCompany(''); };
-mapFilters.onclick = () => { workspace.classList.remove('mobile-map'); showFilters(true); };
-const grip = document.querySelector('.sheet-grip');
-let dragStart;
-grip.onpointerdown = event => { dragStart = event.clientY; grip.setPointerCapture(event.pointerId); };
-grip.onpointerup = event => {
-  if (dragStart == null) return;
-  const delta = event.clientY - dragStart;
-  dragStart = null;
-  workspace.classList.toggle('list-focus', Math.abs(delta) < 15 ? !workspace.classList.contains('list-focus') : delta < 0);
-};
-grip.onclick = event => { if (!event.detail) workspace.classList.toggle('list-focus'); };
+mapFilters.onclick = () => { setMapMode(false); showFilters(true); };
 readUrl();
 orderResults();
 render();
